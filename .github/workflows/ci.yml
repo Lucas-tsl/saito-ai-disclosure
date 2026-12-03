@@ -16,7 +16,7 @@ jobs:
       matrix:
         php-version: ['7.4', '8.1', '8.3']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -28,7 +28,7 @@ jobs:
         run: find . -name "*.php" -not -path "./vendor/*" -print0 | xargs -0 -n1 -I{} php -l {}
 
       - name: Cache Composer
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/composer
           key: composer-${{ matrix.php-version }}-${{ hashFiles('composer.json') }}
@@ -46,9 +46,9 @@ jobs:
     name: JS & CSS Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '20'
 
@@ -69,22 +69,28 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Assembler et vérifier le zip WordPress.org
         run: ./scripts/build-wporg-release.sh --skip-plugin-check
 
       - name: Uploader l'artefact de build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: saito-ai-disclosure
           path: build/saito-ai-disclosure-*.zip
 
-      - name: Attacher le zip à la Release GitHub
+      - name: Copie au nom fixe (lien « dernière version » stable)
         if: github.event_name == 'release'
-        uses: softprops/action-gh-release@v2
+        run: cp build/saito-ai-disclosure-*.zip build/saito-ai-disclosure.zip
+
+      - name: Attacher les zips à la Release GitHub
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v3
         with:
-          files: build/saito-ai-disclosure-*.zip
+          files: |
+            build/saito-ai-disclosure-*.zip
+            build/saito-ai-disclosure.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -93,7 +99,7 @@ jobs:
     needs: [php, js-css]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Assembler le plugin tel qu'il sera publié
         run: ./scripts/build-wporg-release.sh --skip-plugin-check
@@ -102,3 +108,25 @@ jobs:
         uses: wordpress/plugin-check-action@v1
         with:
           build-dir: './build/saito-ai-disclosure'
+
+  smoke-test:
+    name: Test sur un vrai WordPress (thème en blocs)
+    needs: [php, js-css]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Assembler le plugin tel qu'il sera publié
+        run: ./scripts/build-wporg-release.sh --skip-plugin-check
+
+      - name: Démarrer WordPress (wp-env)
+        run: |
+          echo '{ "core": null, "testsEnvironment": false, "plugins": [ "./build/saito-ai-disclosure" ] }' > .wp-env.json
+          npx -y @wordpress/env@latest start
+
+      - name: Scénario et vérifications
+        run: ./scripts/smoke-test.sh
