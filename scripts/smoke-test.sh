@@ -104,6 +104,9 @@ check "shortcode mention=\"ai_edited\"" "assets/icons/eu/ai-modified-black.svg" 
 # Page d'administration (rendu sans erreur PHP).
 ADMIN=$(WP eval 'require_once ABSPATH . "wp-admin/includes/admin.php"; require_once SAITO_AI_DISCLOSURE_DIR . "includes/admin.php"; wp_set_current_user( 1 ); set_current_screen( "saito_page_saito-ai-disclosure" ); ob_start(); saito_ai_disclosure_render_admin_page(); echo ob_get_clean();')
 check "page d'administration" "saito-ai-disclosure-row-template" "$ADMIN"
+check "administration : une carte par mention (4)" 'class="saito-ai-disclosure-row__body"' "$ADMIN"
+[ "$(grep -o 'class="saito-ai-disclosure-row"' <<<"$ADMIN" | wc -l)" -ge 5 ] && echo "OK: administration : 4 cartes + modèle" || { echo "FAIL: administration : nombre de cartes"; FAIL=1; }
+check "administration : libellés visibles" 'for="saito-ai-disclosure-0-label"' "$ADMIN"
 check_absent "aucune erreur PHP dans l'administration" "Fatal error\|Warning:\|Notice:" "$ADMIN"
 
 # Fiche produit : onglet « Mention IA » dans le panneau Navi de Saito FAQ,

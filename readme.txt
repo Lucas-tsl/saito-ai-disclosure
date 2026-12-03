@@ -4,7 +4,7 @@ Tags: ai, artificial intelligence, disclosure, transparency, ai act
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.4
+Stable tag: 0.1.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -68,6 +68,9 @@ No. Everything runs on your site, and the EU icons are included in the plugin (n
 2. Settings: notices and display options.
 
 == Changelog ==
+
+= 0.1.5 =
+* Settings: the notices list is now a set of responsive cards (content and display side by side, one column on small screens), with visible labels and a larger preview.
 
 = 0.1.4 =
 * Custom colours for the EU icons: background colour, text colour and background opacity, with a preview in the settings.

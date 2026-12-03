@@ -53,13 +53,13 @@
 	}
 
 	function init() {
-		var table = document.querySelector(".saito-ai-disclosure-mentions tbody");
+		var table = document.querySelector(".saito-ai-disclosure-mentions");
 		var template = document.getElementById("saito-ai-disclosure-row-template");
 		var addButton = document.querySelector(".saito-ai-disclosure-add");
 
 		if (table && template && addButton) {
 			table.querySelectorAll(".saito-ai-disclosure-media").forEach(function (media) {
-				var preview = media.parentNode.querySelector(".saito-ai-disclosure-preview");
+				var preview = media.closest(".saito-ai-disclosure-display-cell").querySelector(".saito-ai-disclosure-preview");
 				if (!media.hidden && preview && preview.getAttribute("src")) {
 					media.setAttribute("data-src", preview.getAttribute("src"));
 				}
@@ -68,13 +68,18 @@
 			addButton.addEventListener("click", function () {
 				var html = template.innerHTML.replace(/__INDEX__/g, String(Date.now()));
 				table.insertAdjacentHTML("beforeend", html);
-				var inputs = table.lastElementChild ? table.lastElementChild.querySelectorAll("input[type=text]") : [];
-				if (inputs.length > 1) {
-					inputs[1].focus();
+				var first = table.lastElementChild ? table.lastElementChild.querySelector(".saito-ai-disclosure-label-input") : null;
+				if (first) {
+					first.focus();
 				}
 			});
 
 			table.addEventListener("input", function (event) {
+				if (event.target.classList.contains("saito-ai-disclosure-label-input")) {
+					var title = event.target.closest(".saito-ai-disclosure-row").querySelector(".saito-ai-disclosure-row__title");
+					title.textContent = event.target.value.trim() || title.getAttribute("data-empty");
+					return;
+				}
 				if (!event.target.classList.contains("saito-ai-disclosure-size-input")) {
 					return;
 				}
@@ -102,7 +107,7 @@
 				if (!button) {
 					return;
 				}
-				var row = button.closest("tr");
+				var row = button.closest(".saito-ai-disclosure-row");
 				var key = row.querySelector(".saito-ai-disclosure-key");
 				if (key && key.value && settings.confirmRemove && !window.confirm(settings.confirmRemove)) {
 					return;
