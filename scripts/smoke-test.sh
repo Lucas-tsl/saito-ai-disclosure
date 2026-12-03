@@ -100,7 +100,7 @@ foreach ( array( "product" => '"$PRODUCT"', "post" => '"$POST"' ) as $type => $i
 echo "tabs:", implode( ",", array_keys( saito_panel_get_tabs() ) );
 ')
 echo "$BOXES"
-check "onglet Mention IA dans le panneau Navi" "tabs:.*ai_disclosure" "$BOXES"
+check "onglet Mention IA dans le panneau Navi, après FAQ" "tabs:faq.*,ai_disclosure" "$BOXES"
 check "pas de boîte latérale sur le produit" "product:nobox" "$BOXES"
 check "boîte latérale sur les articles" "post:box" "$BOXES"
 
