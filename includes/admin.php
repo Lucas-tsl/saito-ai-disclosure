@@ -68,6 +68,8 @@ function saito_ai_disclosure_admin_assets( $hook ) {
 			'confirmRemove' => __( 'Supprimer cette mention ? Les contenus qui l\'utilisent n\'afficheront plus rien.', 'saito-ai-disclosure' ),
 			'mediaTitle'    => __( 'Choisir l\'icône de la mention', 'saito-ai-disclosure' ),
 			'mediaButton'   => __( 'Utiliser cette image', 'saito-ai-disclosure' ),
+			'iconBase'      => SAITO_AI_DISCLOSURE_URL . 'assets/icons/eu/',
+			'iconFiles'     => wp_list_pluck( saito_ai_disclosure_eu_icons(), 'file' ),
 		)
 	);
 }
@@ -166,11 +168,15 @@ function saito_ai_disclosure_render_mention_row( $name, $index, $mention ) {
  */
 function saito_ai_disclosure_render_display_fields( $prefix, $id, $mention ) {
 	$mention = saito_ai_disclosure_normalize_mention( empty( $mention ) ? array( 'display' => 'both', 'icon' => 'eu_ai_generated' ) : $mention );
+	// Aperçu dans la variante réglée pour les contenus (les couleurs
+	// personnalisées sont appliquées par admin.js).
+	$variant = (string) saito_ai_disclosure_setting( 'icon_variant' );
+	$file    = saito_ai_disclosure_eu_icon_file( $mention['icon'], 'custom' === $variant ? 'black' : $variant );
 	$preview = '';
 	if ( 'custom' === $mention['icon'] && $mention['icon_id'] ) {
 		$preview = (string) wp_get_attachment_image_url( (int) $mention['icon_id'], 'thumbnail' );
-	} elseif ( '' !== saito_ai_disclosure_eu_icon_file( $mention['icon'], 'black' ) ) {
-		$preview = SAITO_AI_DISCLOSURE_URL . 'assets/icons/eu/' . saito_ai_disclosure_eu_icon_file( $mention['icon'], 'black' );
+	} elseif ( '' !== $file ) {
+		$preview = SAITO_AI_DISCLOSURE_URL . 'assets/icons/eu/' . $file;
 	}
 	$modes = array(
 		'text' => __( 'Texte', 'saito-ai-disclosure' ),
@@ -206,8 +212,18 @@ function saito_ai_disclosure_render_display_fields( $prefix, $id, $mention ) {
 			<input type="number" id="<?php echo esc_attr( $id ); ?>-size" min="12" max="120" class="small-text saito-ai-disclosure-size-input" name="<?php echo esc_attr( $prefix ); ?>[size]" value="<?php echo esc_attr( $mention['size'] ? $mention['size'] : '' ); ?>" placeholder="<?php echo esc_attr( (string) saito_ai_disclosure_setting( 'icon_size' ) ); ?>">
 			<span class="description"><?php esc_html_e( 'Vide : hauteur générale.', 'saito-ai-disclosure' ); ?></span>
 		</p>
+		<p class="saito-ai-disclosure-field">
+			<label for="<?php echo esc_attr( $id ); ?>-source"><?php esc_html_e( 'Pour les machines', 'saito-ai-disclosure' ); ?></label>
+			<select id="<?php echo esc_attr( $id ); ?>-source" name="<?php echo esc_attr( $prefix ); ?>[source]">
+				<option value=""><?php esc_html_e( 'Ne rien déclarer', 'saito-ai-disclosure' ); ?></option>
+				<?php foreach ( saito_ai_disclosure_source_types() as $value => $type ) : ?>
+					<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $mention['source'], $value ); ?>><?php echo esc_html( $type['label'] ); ?></option>
+				<?php endforeach; ?>
+			</select>
+			<span class="description"><?php esc_html_e( 'Type de source schema.org / IPTC.', 'saito-ai-disclosure' ); ?></span>
+		</p>
 	</div>
-	<div class="saito-ai-disclosure-preview-box">
+	<div class="saito-ai-disclosure-preview-box<?php echo 0 === strpos( $variant, 'white' ) ? ' saito-ai-disclosure-preview-box--dark' : ''; ?>">
 		<span class="saito-ai-disclosure-preview-label"><?php esc_html_e( 'Aperçu', 'saito-ai-disclosure' ); ?></span>
 		<img class="saito-ai-disclosure-preview" src="<?php echo esc_url( $preview ); ?>" alt="" style="height:<?php echo (int) ( $mention['size'] ? $mention['size'] : saito_ai_disclosure_setting( 'icon_size' ) ); ?>px"<?php echo '' === $preview ? ' hidden' : ''; ?>>
 	</div>
@@ -330,17 +346,51 @@ function saito_ai_disclosure_render_admin_page() {
 								<option value="50" <?php selected( (int) $s['icon_bg_opacity'], 50 ); ?>>50 %</option>
 							</select>
 						</p>
-						<?php
-						if ( 'custom' === $s['icon_variant'] || 'custom' === $s['image_variant'] ) :
-							?>
-							<p class="saito-ai-disclosure-sample"><?php echo saito_ai_disclosure_custom_icon_html( saito_ai_disclosure_normalize_mention( array( 'icon' => 'eu_ai_generated' ) ), 32, 'height:32px;width:auto', '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SVG construit à partir des formes du fichier embarqué et de couleurs validées. ?></p>
-						<?php endif; ?>
+						<p class="saito-ai-disclosure-sample-box">
+							<span class="saito-ai-disclosure-preview-label"><?php esc_html_e( 'Aperçu', 'saito-ai-disclosure' ); ?></span>
+							<img class="saito-ai-disclosure-sample" src="<?php echo esc_url( SAITO_AI_DISCLOSURE_URL . 'assets/icons/eu/ai-generated-black.svg' ); ?>" alt="" style="height:32px">
+						</p>
 						<p class="description"><?php esc_html_e( 'Utilisées quand « Couleurs personnalisées » est choisi ci-dessus. Les variantes officielles du code de bonnes pratiques sont noire et blanche (pleines ou à 50 %) : les signataires du code devraient s\'y tenir.', 'saito-ai-disclosure' ); ?></p>
 					</td>
 				</tr>
 				<tr>
 					<th scope="row"><label for="saito-ai-disclosure-color"><?php esc_html_e( 'Couleur du texte', 'saito-ai-disclosure' ); ?></label></th>
 					<td><input type="text" id="saito-ai-disclosure-color" class="saito-ai-disclosure-color" name="<?php echo esc_attr( $name ); ?>[color]" value="<?php echo esc_attr( $s['color'] ); ?>" data-default-color="#767676"></td>
+				</tr>
+			</table>
+
+			<h2><?php esc_html_e( 'Métadonnées et détection', 'saito-ai-disclosure' ); ?></h2>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Métadonnées pour les machines', 'saito-ai-disclosure' ); ?></th>
+					<td>
+						<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[jsonld]" value="1" <?php checked( (int) $s['jsonld'], 1 ); ?>> <?php esc_html_e( 'Déclarer le type de source (schema.org digitalSourceType) des contenus et images signalés', 'saito-ai-disclosure' ); ?></label>
+						<p class="description"><?php esc_html_e( 'Ajoute en bas de page un bloc JSON-LD lisible par les moteurs de recherche et les outils d\'IA, selon le réglage « Pour les machines » de chaque mention.', 'saito-ai-disclosure' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Détection à l\'import', 'saito-ai-disclosure' ); ?></th>
+					<td>
+						<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[detect_import]" value="1" <?php checked( (int) $s['detect_import'], 1 ); ?>> <?php esc_html_e( 'Lire les métadonnées des images importées (IPTC, Content Credentials / C2PA) et poser la mention automatiquement', 'saito-ai-disclosure' ); ?></label>
+						<p class="description"><?php esc_html_e( 'Beaucoup d\'outils d\'IA (Google, Adobe Firefly, OpenAI, Midjourney…) inscrivent ces informations dans les images. Elles disparaissent souvent après une capture d\'écran ou une compression : vérifiez toujours vos images.', 'saito-ai-disclosure' ); ?></p>
+						<?php
+						$detect_rows = array(
+							'detect_generated' => __( 'Image générée par IA', 'saito-ai-disclosure' ),
+							'detect_modified'  => __( 'Image modifiée par IA', 'saito-ai-disclosure' ),
+						);
+						foreach ( $detect_rows as $field => $row_label ) :
+							?>
+							<p>
+								<label for="saito-ai-disclosure-<?php echo esc_attr( $field ); ?>"><?php echo esc_html( $row_label ); ?></label><br>
+								<select id="saito-ai-disclosure-<?php echo esc_attr( $field ); ?>" name="<?php echo esc_attr( $name ); ?>[<?php echo esc_attr( $field ); ?>]">
+									<option value=""><?php esc_html_e( 'Ne rien poser', 'saito-ai-disclosure' ); ?></option>
+									<?php foreach ( (array) $s['mentions'] as $mention ) : ?>
+										<option value="<?php echo esc_attr( $mention['key'] ); ?>" <?php selected( $s[ $field ], $mention['key'] ); ?>><?php echo esc_html( $mention['label'] ); ?></option>
+									<?php endforeach; ?>
+								</select>
+							</p>
+						<?php endforeach; ?>
+					</td>
 				</tr>
 			</table>
 			<?php submit_button(); ?>

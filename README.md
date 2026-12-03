@@ -10,6 +10,9 @@ Plugin WordPress de la famille Saito : signale aux visiteurs les textes et image
 - **Par image** : champ « Mention IA » dans la médiathèque, étiquette sur l'image (blocs Image et Image mise en avant, galerie produit).
 - **Shortcode** `[saito_ai_disclosure]` (`id="123"`, `mention="ai_generated"`).
 - **Colonne « Mention IA »** dans les listes de contenus.
+- **Registre IA** (Saito → Registre IA) : tous les contenus et images signalés, avec la mention, la date et l'origine du signalement (manuelle ou détectée), filtres, compteurs et export CSV (séparateur `;`).
+- **Métadonnées pour les machines** : chaque mention déclare un type de source IPTC / schema.org (`digitalSourceType` : généré par IA, modifié ou complété par IA, amélioré par un algorithme), publié en JSON-LD (`<script id="saito-ai-disclosure-jsonld">`, filtre `saito_ai_disclosure_jsonld`).
+- **Détection à l'import** : une image qui porte des métadonnées IA (IPTC Digital Source Type en XMP, manifeste C2PA / Content Credentials) reçoit automatiquement la mention réglée.
 - **WPML** (String Translation, domaine `saito-ai-disclosure`).
 
 Icônes de l'UE : libres d'utilisation sans attribution (voir `assets/icons/eu/LICENSE.txt`) ; leur usage est facultatif et ne vaut pas conformité à l'article 50 à lui seul.
@@ -19,11 +22,9 @@ Méta `_saito_ai_disclosure_mention` (identifiant de la mention, exposée dans l
 ## Pistes pour les versions suivantes
 
 - Panneau dans la barre latérale de l'éditeur de blocs (au lieu de la boîte classique).
-- Métadonnées lisibles par les machines : IPTC `DigitalSourceType` (`trainedAlgorithmicMedia`, `compositeWithTrainedAlgorithmicMedia`), lecture des manifestes C2PA / Content Credentials à l'import.
-- Détection à l'import des métadonnées IA présentes dans les images (EXIF/XMP/IPTC) pour proposer la mention.
 - Mention par bloc (paragraphe, groupe) et pas seulement par contenu.
-- Données structurées schema.org.
-- Page « registre » : liste de tous les contenus signalés.
+- Modification groupée de la mention depuis les listes de contenus.
+- Écriture des métadonnées IPTC dans les fichiers images (signature C2PA : certificat nécessaire).
 
 ## Développement
 
@@ -44,6 +45,8 @@ includes/settings.php     Réglages, mentions, WPML
 includes/meta.php         Mention par contenu (boîte latérale) et par image (médiathèque)
 includes/frontend.php     Affichage (contenu, produit, images, shortcode)
 includes/admin.php        Page Saito > Mentions IA, colonne des listes
+includes/registry.php     Page Saito > Registre IA, export CSV
+includes/provenance.php   Détection IPTC / C2PA à l'import, JSON-LD digitalSourceType
 assets/css/frontend.css   Styles des mentions, icônes et étiquettes
 assets/icons/eu/          Icônes de l'UE (SVG d'origine, renommés)
 assets/js/admin.js        Mentions, choix de l'icône (médiathèque), aperçu

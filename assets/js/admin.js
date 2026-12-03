@@ -17,16 +17,85 @@
 		preview.hidden = !src;
 	}
 
-	function onIconChange(select) {
-		var cell = select.closest(".saito-ai-disclosure-display-cell");
-		var media = cell.querySelector(".saito-ai-disclosure-media");
-		var isCustom = select.value === "custom";
-		media.hidden = !isCustom;
-		if (isCustom) {
-			setPreview(cell, media.getAttribute("data-src") || "");
-		} else {
-			setPreview(cell, select.options[select.selectedIndex].getAttribute("data-src"));
+	var svgCache = {};
+
+	function fieldValue(id, fallback) {
+		var field = document.getElementById(id);
+		return field && field.value ? field.value : fallback;
+	}
+
+	// Variante réglée pour les icônes sous les contenus.
+	function contentVariant() {
+		return fieldValue("saito-ai-disclosure-icon_variant", "black");
+	}
+
+	// Icône de l'UE aux couleurs personnalisées : même principe que le site
+	// (formes officielles, fond = cls-1, lettres = cls-2).
+	function customIconSrc(file) {
+		var url = settings.iconBase + file + "-black.svg";
+		if (!svgCache[url]) {
+			svgCache[url] = window.fetch(url).then(function (response) {
+				return response.text();
+			});
 		}
+		var bg = fieldValue("saito-ai-disclosure-icon-bg", "#000000");
+		var text = fieldValue("saito-ai-disclosure-icon-text", "#ffffff");
+		var opacity = fieldValue("saito-ai-disclosure-icon-opacity", "100") === "50" ? "0.5" : "1";
+		return svgCache[url].then(function (svg) {
+			var style = "<style>.cls-1{fill-rule:evenodd;fill:" + bg + ";fill-opacity:" + opacity + "}.cls-2{fill:" + text + "}</style>";
+			return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace(/<style[^>]*>[\s\S]*?<\/style>/, style));
+		});
+	}
+
+	// Source d'une icône de l'UE dans la variante réglée.
+	function euIconSrc(icon, variant) {
+		var file = (settings.iconFiles || {})[icon];
+		if (!file) {
+			return Promise.resolve("");
+		}
+		if (variant === "custom") {
+			return customIconSrc(file);
+		}
+		return Promise.resolve(settings.iconBase + file + "-" + variant + ".svg");
+	}
+
+	function refreshCard(cell) {
+		var select = cell.querySelector(".saito-ai-disclosure-icon-select");
+		var media = cell.querySelector(".saito-ai-disclosure-media");
+		var box = cell.querySelector(".saito-ai-disclosure-preview-box");
+		var variant = contentVariant();
+		if (!select) {
+			return;
+		}
+		media.hidden = select.value !== "custom";
+		if (box) {
+			box.classList.toggle("saito-ai-disclosure-preview-box--dark", select.value !== "custom" && variant.indexOf("white") === 0);
+		}
+		if (select.value === "custom") {
+			setPreview(cell, media.getAttribute("data-src") || "");
+			return;
+		}
+		var wanted = select.value + "|" + variant;
+		cell.setAttribute("data-preview", wanted);
+		euIconSrc(select.value, variant).then(function (src) {
+			if (cell.getAttribute("data-preview") === wanted) {
+				setPreview(cell, src);
+			}
+		});
+	}
+
+	function refreshAll() {
+		document.querySelectorAll(".saito-ai-disclosure-display-cell").forEach(refreshCard);
+		var sample = document.querySelector(".saito-ai-disclosure-sample");
+		if (sample) {
+			customIconSrc((settings.iconFiles || {}).eu_ai_generated || "ai-generated").then(function (src) {
+				sample.src = src;
+			});
+		}
+	}
+
+	function onIconChange(select) {
+		refreshCard(select.closest(".saito-ai-disclosure-display-cell"));
 	}
 
 	function openMedia(button) {
@@ -117,8 +186,22 @@
 			});
 		}
 
+		["saito-ai-disclosure-icon_variant", "saito-ai-disclosure-icon-opacity"].forEach(function (id) {
+			var field = document.getElementById(id);
+			if (field) {
+				field.addEventListener("change", refreshAll);
+			}
+		});
+
 		if (window.jQuery && window.jQuery.fn.wpColorPicker) {
-			window.jQuery(".saito-ai-disclosure-color").wpColorPicker();
+			var later = function () {
+				window.setTimeout(refreshAll, 0);
+			};
+			window.jQuery(".saito-ai-disclosure-color").wpColorPicker({ change: later, clear: later });
+		}
+
+		if (window.fetch && window.Promise) {
+			refreshAll();
 		}
 	}
 

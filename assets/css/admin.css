@@ -141,3 +141,73 @@
 		padding-left: 12px;
 	}
 }
+
+/* Aperçu des icônes blanches : fond sombre. */
+.saito-ai-disclosure-preview-box--dark {
+	border-color: #1d2327;
+	background: #1d2327;
+}
+
+.saito-ai-disclosure-preview-box--dark .saito-ai-disclosure-preview-label {
+	color: #c3c4c7;
+}
+
+.saito-ai-disclosure-sample-box {
+	display: inline-flex;
+	gap: 12px;
+	align-items: center;
+	padding: 8px 12px;
+	border: 1px dashed #c3c4c7;
+	border-radius: 4px;
+	background: #f6f7f7;
+}
+
+.saito-ai-disclosure-sample {
+	width: auto;
+	height: 32px;
+}
+
+/* Registre IA. */
+.saito-ai-disclosure-counts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 16px 0;
+}
+
+.saito-ai-disclosure-counts li {
+	margin: 0;
+	padding: 8px 14px;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	background: #fff;
+}
+
+.saito-ai-disclosure-counts strong {
+	margin-right: 4px;
+	font-size: 16px;
+}
+
+.saito-ai-disclosure-registry-filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	margin: 0 0 12px;
+}
+
+@media screen and (max-width: 782px) {
+	.saito-ai-disclosure-registry-table thead {
+		display: none;
+	}
+
+	.saito-ai-disclosure-registry-table tr,
+	.saito-ai-disclosure-registry-table td {
+		display: block;
+	}
+
+	.saito-ai-disclosure-registry-table td[data-colname]:not(:first-child)::before {
+		content: attr(data-colname) " : ";
+		font-weight: 600;
+	}
+}

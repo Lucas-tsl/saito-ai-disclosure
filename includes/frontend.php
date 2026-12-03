@@ -259,7 +259,7 @@ function saito_ai_disclosure_render_block( $content, $block, $instance = null ) 
 		return $content . saito_ai_disclosure_product_mention_once();
 	}
 
-	if ( ! saito_ai_disclosure_setting( 'image_labels' ) || '' === $content ) {
+	if ( '' === $content ) {
 		return $content;
 	}
 
@@ -274,6 +274,10 @@ function saito_ai_disclosure_render_block( $content, $block, $instance = null ) 
 	}
 	$mention = saito_ai_disclosure_get_post_mention( $attachment_id );
 	if ( ! $mention ) {
+		return $content;
+	}
+	saito_ai_disclosure_jsonld_add_image( $attachment_id, $mention );
+	if ( ! saito_ai_disclosure_setting( 'image_labels' ) ) {
 		return $content;
 	}
 	return saito_ai_disclosure_add_image_label( $content, $mention, 'figure' );
@@ -310,11 +314,12 @@ function saito_ai_disclosure_add_image_label( $html, $mention, $tag ) {
  * @return string
  */
 function saito_ai_disclosure_product_gallery_image( $html, $attachment_id ) {
-	if ( ! saito_ai_disclosure_setting( 'image_labels' ) ) {
+	$mention = saito_ai_disclosure_get_post_mention( $attachment_id );
+	if ( ! $mention ) {
 		return $html;
 	}
-	$mention = saito_ai_disclosure_get_post_mention( $attachment_id );
-	return $mention ? saito_ai_disclosure_add_image_label( $html, $mention, 'div' ) : $html;
+	saito_ai_disclosure_jsonld_add_image( (int) $attachment_id, $mention );
+	return saito_ai_disclosure_setting( 'image_labels' ) ? saito_ai_disclosure_add_image_label( $html, $mention, 'div' ) : $html;
 }
 
 /**

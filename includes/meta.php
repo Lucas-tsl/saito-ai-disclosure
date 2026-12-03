@@ -173,17 +173,42 @@ function saito_ai_disclosure_save_post( $post_id, $post ) {
 }
 
 /**
- * Enregistre (ou supprime) la mention d'un contenu.
+ * Enregistre (ou supprime) la mention d'un contenu, avec la date du
+ * signalement et son origine pour le registre.
  *
  * @param int    $post_id Contenu.
  * @param string $key     Mention ('' = aucune).
+ * @param string $origin  'manual', 'iptc' ou 'c2pa' (détection à l'import).
  */
-function saito_ai_disclosure_update_mention_meta( $post_id, $key ) {
+function saito_ai_disclosure_update_mention_meta( $post_id, $key, $origin = 'manual' ) {
 	if ( '' !== $key && saito_ai_disclosure_get_mention( $key ) ) {
+		if ( saito_ai_disclosure_get_post_mention_key( $post_id ) !== $key ) {
+			update_post_meta( $post_id, '_saito_ai_disclosure_date', gmdate( 'Y-m-d H:i:s' ) );
+			update_post_meta( $post_id, '_saito_ai_disclosure_origin', $origin );
+		}
 		update_post_meta( $post_id, SAITO_AI_DISCLOSURE_META, $key );
 	} else {
 		delete_post_meta( $post_id, SAITO_AI_DISCLOSURE_META );
+		delete_post_meta( $post_id, '_saito_ai_disclosure_date' );
+		delete_post_meta( $post_id, '_saito_ai_disclosure_origin' );
 	}
+}
+
+/**
+ * Libellé de l'origine d'un signalement.
+ *
+ * @param int $post_id Contenu.
+ * @return string
+ */
+function saito_ai_disclosure_origin_label( $post_id ) {
+	$origin = (string) get_post_meta( $post_id, '_saito_ai_disclosure_origin', true );
+	if ( 'c2pa' === $origin ) {
+		return __( 'Détectée (Content Credentials / C2PA)', 'saito-ai-disclosure' );
+	}
+	if ( 'iptc' === $origin ) {
+		return __( 'Détectée (métadonnées IPTC)', 'saito-ai-disclosure' );
+	}
+	return __( 'Manuelle', 'saito-ai-disclosure' );
 }
 
 /**
@@ -201,7 +226,10 @@ function saito_ai_disclosure_attachment_field( $fields, $post ) {
 		'label' => __( 'Mention IA', 'saito-ai-disclosure' ),
 		'input' => 'html',
 		'html'  => saito_ai_disclosure_select_html( 'attachments[' . $post->ID . '][saito_ai_disclosure_mention]', 'attachments-' . $post->ID . '-saito_ai_disclosure_mention', saito_ai_disclosure_get_post_mention_key( $post->ID ) ),
-		'helps' => __( 'Affichée sur l\'image dans les contenus et la galerie produit.', 'saito-ai-disclosure' ),
+		'helps' => in_array( get_post_meta( $post->ID, '_saito_ai_disclosure_origin', true ), array( 'iptc', 'c2pa' ), true )
+			/* translators: %s: origine de la détection, par exemple « Détectée (métadonnées IPTC) ». */
+			? sprintf( __( 'Affichée sur l\'image dans les contenus et la galerie produit. %s à l\'import.', 'saito-ai-disclosure' ), saito_ai_disclosure_origin_label( $post->ID ) )
+			: __( 'Affichée sur l\'image dans les contenus et la galerie produit.', 'saito-ai-disclosure' ),
 	);
 	return $fields;
 }

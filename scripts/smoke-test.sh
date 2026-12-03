@@ -62,11 +62,31 @@ check "étiquette sur l'image" 'saito-ai-disclosure-image-label' "$HTML"
 check "conteneur de l'image marqué" 'saito-ai-disclosure-has-label' "$HTML"
 check "feuille de style chargée" "saito-ai-disclosure/assets/css/frontend.css" "$HTML"
 check "variables CSS réglées" "--saito-ai-disclosure-icon-size:24px" "$HTML"
+check "JSON-LD : bloc présent" 'id="saito-ai-disclosure-jsonld"' "$HTML"
+check "JSON-LD : article généré par IA" '"@type":"CreativeWork"' "$HTML"
+check "JSON-LD : type de source schema.org" 'https:\\/\\/schema.org\\/TrainedAlgorithmicMediaDigitalSource' "$HTML"
+check "JSON-LD : image signalée" '"@type":"ImageObject"' "$HTML"
 
 HTML=$(curl -fsSL "$URL/?p=$PLAIN")
 check "page sans mention servie" "Rien à signaler." "$HTML"
 check_absent "pas de mention sans choix" 'class="saito-ai-disclosure-mention' "$HTML"
 check_absent "pas de feuille de style inutile" "saito-ai-disclosure/assets/css/frontend.css" "$HTML"
+check_absent "pas de JSON-LD sans mention" 'saito-ai-disclosure-jsonld' "$HTML"
+
+# Détection à l'import : image PNG avec métadonnées XMP « générée par IA ».
+python3 -c "
+import struct, zlib
+def chunk(t, d): return struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
+raw = b''.join(b'\x00' + b'\x40\x80\xc0' * 4 for _ in range(4))
+xmp = b'<x:xmpmeta xmlns:x=\"adobe:ns:meta/\"><rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\"><rdf:Description xmlns:Iptc4xmpExt=\"http://iptc.org/std/Iptc4xmpExt/2008-02-29/\" Iptc4xmpExt:DigitalSourceType=\"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia\"/></rdf:RDF></x:xmpmeta>'
+png = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 4, 4, 8, 2, 0, 0, 0)) + chunk(b'iTXt', b'XML:com.adobe.xmp\x00\x00\x00\x00\x00' + xmp) + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b'')
+open('build/saito-ai-disclosure/smoke-ai.png', 'wb').write(png)
+"
+AI_IMG=$(WP media import wp-content/plugins/saito-ai-disclosure/smoke-ai.png --porcelain | ID)
+DETECTED=$(WP eval 'echo get_post_meta( '"$AI_IMG"', "_saito_ai_disclosure_mention", true ), "|", get_post_meta( '"$AI_IMG"', "_saito_ai_disclosure_origin", true );')
+check "détection à l'import : mention posée (IPTC)" "ai_image|iptc" "$DETECTED"
+PLAIN_IMG=$(WP media import wp-content/plugins/saito-ai-disclosure/smoke.png --porcelain | ID)
+check_absent "détection à l'import : rien sur une image ordinaire" "ai_" "$(WP post meta get "$PLAIN_IMG" _saito_ai_disclosure_mention 2>/dev/null || true)"
 
 # Icône seule : le texte devient le texte alternatif.
 WP eval '
@@ -108,6 +128,19 @@ check "administration : une carte par mention (4)" 'class="saito-ai-disclosure-r
 [ "$(grep -o 'class="saito-ai-disclosure-row"' <<<"$ADMIN" | wc -l)" -ge 5 ] && echo "OK: administration : 4 cartes + modèle" || { echo "FAIL: administration : nombre de cartes"; FAIL=1; }
 check "administration : libellés visibles" 'for="saito-ai-disclosure-0-label"' "$ADMIN"
 check_absent "aucune erreur PHP dans l'administration" "Fatal error\|Warning:\|Notice:" "$ADMIN"
+check "administration : type de source par mention" 'name="saito_ai_disclosure_settings[mentions][0][source]"' "$ADMIN"
+check "administration : détection à l'import" 'saito_ai_disclosure_settings[detect_import]' "$ADMIN"
+check "administration : aperçu des couleurs" 'class="saito-ai-disclosure-sample"' "$ADMIN"
+
+# Registre IA : page et export CSV.
+REGISTRY=$(WP eval 'require_once ABSPATH . "wp-admin/includes/admin.php"; require_once SAITO_AI_DISCLOSURE_DIR . "includes/admin.php"; require_once SAITO_AI_DISCLOSURE_DIR . "includes/registry.php"; wp_set_current_user( 1 ); set_current_screen( "saito_page_saito-ai-disclosure-registry" ); ob_start(); saito_ai_disclosure_render_registry_page(); echo ob_get_clean(); echo "\n=CSV=\n", saito_ai_disclosure_csv( saito_ai_disclosure_registry_csv_rows( array() ) );')
+check "registre : page affichée" 'saito-ai-disclosure-registry-table' "$REGISTRY"
+check "registre : article signalé listé" "Article IA" "$REGISTRY"
+check "registre : image détectée listée" "Détectée (métadonnées IPTC)" "$REGISTRY"
+check "registre : bouton d'export" "action=saito_ai_disclosure_export" "$REGISTRY"
+check "registre : CSV avec en-têtes" '"ID";"Contenu";"Type"' "$REGISTRY"
+check_absent "registre : article sans mention absent" "Article sans IA" "$REGISTRY"
+check_absent "registre : aucune erreur PHP" "Fatal error\|Warning:\|Notice:" "$REGISTRY"
 
 # Fiche produit : onglet « Mention IA » dans le panneau Navi de Saito FAQ,
 # plus de boîte latérale ; les articles gardent la boîte latérale.

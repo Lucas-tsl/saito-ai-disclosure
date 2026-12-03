@@ -92,4 +92,35 @@ saito_ai_disclosure_assert( 'choix : couleurs personnalisées proposées', true,
 $normalized = saito_ai_disclosure_normalize_mention( array( 'key' => 'x', 'text' => 'X' ) );
 saito_ai_disclosure_assert( 'normalisation : mode texte par défaut', 'text', $normalized['display'] );
 
+// Type de source (métadonnées pour les machines).
+saito_ai_disclosure_assert( 'source : déduite de l\'icône (anciennes mentions)', 'trained', saito_ai_disclosure_normalize_mention( array( 'icon' => 'eu_ai_generated' ) )['source'] );
+saito_ai_disclosure_assert( 'source : modifiée', 'composite', saito_ai_disclosure_normalize_mention( array( 'icon' => 'eu_ai_modified' ) )['source'] );
+saito_ai_disclosure_assert( 'source : choix « rien » conservé', '', saito_ai_disclosure_normalize_mention( array( 'icon' => 'eu_ai_generated', 'source' => '' ) )['source'] );
+$rows = saito_ai_disclosure_sanitize_mentions(
+	array(
+		array( 'label' => 'A', 'source' => 'composite' ),
+		array( 'label' => 'B', 'source' => 'inventé' ),
+	)
+);
+saito_ai_disclosure_assert( 'source : valeur connue gardée', 'composite', $rows[0]['source'] );
+saito_ai_disclosure_assert( 'source : valeur inconnue retirée', '', $rows[1]['source'] );
+foreach ( saito_ai_disclosure_source_types() as $type ) {
+	saito_ai_disclosure_assert( 'source : URI schema.org ' . $type['schema'], 0, strpos( $type['schema'], 'https://schema.org/' ) );
+}
+$defaults = saito_ai_disclosure_default_mentions();
+saito_ai_disclosure_assert( 'source : mentions par défaut', array( 'trained', 'composite', 'trained', 'composite' ), array_column( $defaults, 'source' ) );
+
+// Détection IPTC / C2PA dans les octets d'une image.
+$xmp = '<x:xmpmeta><rdf:Description Iptc4xmpExt:DigitalSourceType="http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"/></x:xmpmeta>';
+saito_ai_disclosure_assert( 'détection : XMP généré par IA', array( 'source' => 'trained', 'c2pa' => false ), saito_ai_disclosure_detect_source( "\xFF\xD8" . $xmp ) );
+saito_ai_disclosure_assert( 'détection : modifiée par IA (C2PA)', array( 'source' => 'composite', 'c2pa' => true ), saito_ai_disclosure_detect_source( 'jumbc2pa.actions...digitalsourcetype/compositeWithTrainedAlgorithmicMedia' ) );
+saito_ai_disclosure_assert( 'détection : générée l\'emporte sur modifiée', 'trained', saito_ai_disclosure_detect_source( 'digitalsourcetype/compositeWithTrainedAlgorithmicMedia digitalsourcetype/trainedAlgorithmicMedia' )['source'] );
+saito_ai_disclosure_assert( 'détection : photo ordinaire', array( 'source' => '', 'c2pa' => false ), saito_ai_disclosure_detect_source( "\xFF\xD8 Exif Canon digitalsourcetype/digitalCapture" ) );
+
+// CSV du registre.
+$csv = saito_ai_disclosure_csv( array( array( 'ID', 'Contenu' ), array( '12', 'Dit "bonjour"; ok' ), array( '13', '=HYPERLINK("x")' ) ) );
+saito_ai_disclosure_assert( 'CSV : BOM UTF-8', 0, strpos( $csv, "\xEF\xBB\xBF" ) );
+saito_ai_disclosure_assert( 'CSV : guillemets doublés et « ; » protégé', true, false !== strpos( $csv, '"12";"Dit ""bonjour""; ok"' ) );
+saito_ai_disclosure_assert( 'CSV : formule neutralisée', true, false !== strpos( $csv, '"\'=HYPERLINK(""x"")"' ) );
+
 saito_ai_disclosure_tests_done();

@@ -27,6 +27,7 @@ function saito_ai_disclosure_default_mentions() {
 			'icon'    => 'eu_ai_generated',
 			'icon_id' => 0,
 			'size'    => 0,
+			'source'  => 'trained',
 		),
 		array(
 			'key'     => 'ai_assisted',
@@ -36,6 +37,7 @@ function saito_ai_disclosure_default_mentions() {
 			'icon'    => 'eu_ai',
 			'icon_id' => 0,
 			'size'    => 0,
+			'source'  => 'composite',
 		),
 		array(
 			'key'     => 'ai_image',
@@ -45,6 +47,7 @@ function saito_ai_disclosure_default_mentions() {
 			'icon'    => 'eu_ai_generated',
 			'icon_id' => 0,
 			'size'    => 0,
+			'source'  => 'trained',
 		),
 		array(
 			'key'     => 'ai_edited',
@@ -54,6 +57,7 @@ function saito_ai_disclosure_default_mentions() {
 			'icon'    => 'eu_ai_modified',
 			'icon_id' => 0,
 			'size'    => 0,
+			'source'  => 'composite',
 		),
 	);
 }
@@ -78,6 +82,10 @@ function saito_ai_disclosure_default_settings() {
 		'icon_bg_color'   => '#000000', // Couleurs personnalisées des icônes de l'UE.
 		'icon_text_color' => '#ffffff',
 		'icon_bg_opacity' => 100, // 100 ou 50 (%).
+		'jsonld'          => 1, // Métadonnées schema.org (digitalSourceType) dans les pages.
+		'detect_import'   => 1, // Lecture des métadonnées IPTC / C2PA des images importées.
+		'detect_generated' => 'ai_image', // Mention posée sur une image générée par IA.
+		'detect_modified' => 'ai_edited', // Mention posée sur une image modifiée par IA.
 	);
 }
 
@@ -214,7 +222,7 @@ function saito_ai_disclosure_icon_height( $mention, $context ) {
  * @return array
  */
 function saito_ai_disclosure_normalize_mention( $mention ) {
-	return array_merge(
+	$mention = array_merge(
 		array(
 			'key'     => '',
 			'label'   => '',
@@ -226,6 +234,88 @@ function saito_ai_disclosure_normalize_mention( $mention ) {
 		),
 		(array) $mention
 	);
+	// Mentions enregistrées avant la 0.2.0 : type de source déduit de l'icône.
+	if ( ! array_key_exists( 'source', $mention ) ) {
+		$guess             = array(
+			'eu_ai_generated' => 'trained',
+			'eu_ai_modified'  => 'composite',
+			'eu_ai'           => 'composite',
+		);
+		$mention['source'] = isset( $guess[ $mention['icon'] ] ) ? $guess[ $mention['icon'] ] : '';
+	}
+	return $mention;
+}
+
+/**
+ * Types de source lisibles par les machines (vocabulaire IPTC « Digital
+ * Source Type », repris par schema.org sous digitalSourceType).
+ *
+ * @return array<string,array{label:string,iptc:string,schema:string}>
+ */
+function saito_ai_disclosure_source_types() {
+	return array(
+		'trained'   => array(
+			'label'  => __( 'Généré par IA', 'saito-ai-disclosure' ),
+			'iptc'   => 'http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia',
+			'schema' => 'https://schema.org/TrainedAlgorithmicMediaDigitalSource',
+		),
+		'composite' => array(
+			'label'  => __( 'Modifié ou complété par IA', 'saito-ai-disclosure' ),
+			'iptc'   => 'http://cv.iptc.org/newscodes/digitalsourcetype/compositeWithTrainedAlgorithmicMedia',
+			'schema' => 'https://schema.org/CompositeWithTrainedAlgorithmicMediaDigitalSource',
+		),
+		'enhanced'  => array(
+			'label'  => __( 'Amélioré par un algorithme (retouche légère)', 'saito-ai-disclosure' ),
+			'iptc'   => 'http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicallyEnhanced',
+			'schema' => 'https://schema.org/AlgorithmicallyEnhancedDigitalSource',
+		),
+	);
+}
+
+/**
+ * Cherche dans les octets d'une image les marqueurs d'un contenu généré ou
+ * modifié par IA : type de source IPTC (métadonnées XMP, comme le font
+ * Google, Adobe, Midjourney…) et manifeste C2PA (Content Credentials).
+ * Sans WordPress : testée par tests/test-settings.php.
+ *
+ * @param string $bytes Début du fichier.
+ * @return array{source:string,c2pa:bool} source : 'trained', 'composite' ou ''.
+ */
+function saito_ai_disclosure_detect_source( $bytes ) {
+	$bytes  = (string) $bytes;
+	$source = '';
+	if ( false !== strpos( $bytes, 'digitalsourcetype/trainedAlgorithmicMedia' ) ) {
+		$source = 'trained'; // Une image générée puis retouchée reste générée.
+	} elseif ( false !== strpos( $bytes, 'digitalsourcetype/compositeWithTrainedAlgorithmicMedia' ) ) {
+		$source = 'composite';
+	}
+	return array(
+		'source' => $source,
+		'c2pa'   => false !== strpos( $bytes, 'jumb' ) && false !== strpos( $bytes, 'c2pa' ),
+	);
+}
+
+/**
+ * Fichier CSV (séparateur « ; », lisible par Excel en français), protégé
+ * contre l'injection de formules. Sans WordPress : testée.
+ *
+ * @param array<int,array<int,string>> $rows Lignes (la première = en-têtes).
+ * @return string
+ */
+function saito_ai_disclosure_csv( $rows ) {
+	$lines = array();
+	foreach ( $rows as $row ) {
+		$cells = array();
+		foreach ( $row as $cell ) {
+			$cell = (string) $cell;
+			if ( '' !== $cell && false !== strpos( "=+-@\t\r", $cell[0] ) ) {
+				$cell = "'" . $cell;
+			}
+			$cells[] = '"' . str_replace( '"', '""', $cell ) . '"';
+		}
+		$lines[] = implode( ';', $cells );
+	}
+	return "\xEF\xBB\xBF" . implode( "\r\n", $lines ) . "\r\n";
 }
 
 /**
@@ -306,7 +396,9 @@ function saito_ai_disclosure_sanitize_mentions( $rows ) {
 		if ( '' === $icon || ( 'custom' === $icon && ! $icon_id ) ) {
 			$display = 'text';
 		}
-		$size = isset( $row['size'] ) ? saito_ai_disclosure_sanitize_icon_size( $row['size'], 0 ) : 0;
+		$size   = isset( $row['size'] ) ? saito_ai_disclosure_sanitize_icon_size( $row['size'], 0 ) : 0;
+		$source = isset( $row['source'] ) ? (string) $row['source'] : '';
+		$source = array_key_exists( $source, saito_ai_disclosure_source_types() ) ? $source : '';
 
 		$out[] = array(
 			'key'     => $key,
@@ -316,6 +408,7 @@ function saito_ai_disclosure_sanitize_mentions( $rows ) {
 			'icon'    => $icon,
 			'icon_id' => $icon_id,
 			'size'    => $size,
+			'source'  => $source,
 		);
 	}
 	return $out;
@@ -376,6 +469,13 @@ function saito_ai_disclosure_sanitize_settings( $input ) {
 	$out['icon_bg_color']   = $bg ? $bg : '#000000';
 	$out['icon_text_color'] = $text ? $text : '#ffffff';
 	$out['icon_bg_opacity'] = isset( $input['icon_bg_opacity'] ) && 50 === (int) $input['icon_bg_opacity'] ? 50 : 100;
+	$out['jsonld']          = empty( $input['jsonld'] ) ? 0 : 1;
+	$out['detect_import']   = empty( $input['detect_import'] ) ? 0 : 1;
+	$keys                   = array_column( $out['mentions'], 'key' );
+	foreach ( array( 'detect_generated', 'detect_modified' ) as $field ) {
+		$key           = isset( $input[ $field ] ) ? sanitize_key( (string) $input[ $field ] ) : '';
+		$out[ $field ] = in_array( $key, $keys, true ) ? $key : '';
+	}
 
 	saito_ai_disclosure_register_wpml_strings( $out['mentions'] );
 	return $out;
