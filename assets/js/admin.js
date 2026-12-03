@@ -5,12 +5,12 @@
 (function () {
 	"use strict";
 
-	var settings = window.saitoAidAdmin || {};
+	var settings = window.saitoAiDisclosureAdmin || {};
 
 	function init() {
-		var table = document.querySelector(".saito-aid-mentions tbody");
-		var template = document.getElementById("saito-aid-row-template");
-		var addButton = document.querySelector(".saito-aid-add");
+		var table = document.querySelector(".saito-ai-disclosure-mentions tbody");
+		var template = document.getElementById("saito-ai-disclosure-row-template");
+		var addButton = document.querySelector(".saito-ai-disclosure-add");
 
 		if (table && template && addButton) {
 			addButton.addEventListener("click", function () {
@@ -23,12 +23,12 @@
 			});
 
 			table.addEventListener("click", function (event) {
-				var button = event.target.closest(".saito-aid-remove");
+				var button = event.target.closest(".saito-ai-disclosure-remove");
 				if (!button) {
 					return;
 				}
 				var row = button.closest("tr");
-				var key = row.querySelector(".saito-aid-key");
+				var key = row.querySelector(".saito-ai-disclosure-key");
 				if (key && key.value && settings.confirmRemove && !window.confirm(settings.confirmRemove)) {
 					return;
 				}
@@ -38,7 +38,7 @@
 		}
 
 		if (window.jQuery && window.jQuery.fn.wpColorPicker) {
-			window.jQuery(".saito-aid-color").wpColorPicker();
+			window.jQuery(".saito-ai-disclosure-color").wpColorPicker();
 		}
 	}
 

@@ -41,10 +41,9 @@
             <property name="prefixes" type="array">
                 <element value="saito_hub"/>
                 <element value="SAITO_HUB"/>
-                <element value="saito_aid"/>
-                <element value="SAITO_AID"/>
-                <element value="Saito_AID"/>
                 <element value="saito_ai_disclosure"/>
+                <element value="SAITO_AI_DISCLOSURE"/>
+                <element value="Saito_AI_Disclosure"/>
             </property>
         </properties>
     </rule>

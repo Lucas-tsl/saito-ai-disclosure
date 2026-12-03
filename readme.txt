@@ -20,13 +20,11 @@ Saito AI Disclosure adds a clear, discreet notice to content created or edited w
 * **Shortcode** — `[saito_ai_disclosure]` to place the notice yourself, `[saito_ai_disclosure id="123"]` for another post, `[saito_ai_disclosure mention="ai_generated"]` for a given notice.
 * **Overview** — an "AI notice" column in the posts, pages and products lists.
 * **Translatable** — notice texts can be translated with WPML (String Translation).
-* **Developer friendly** — the notice is stored in the `_saito_aid_mention` post meta, exposed in the REST API; `saito_aid_mention_text` and `saito_aid_mention_html` filters.
+* **Developer friendly** — the notice is stored in the `_saito_ai_disclosure_mention` post meta, exposed in the REST API; `saito_ai_disclosure_mention_text` and `saito_ai_disclosure_mention_html` filters.
 
 Settings are under the shared **Saito** menu, next to the other Saito plugins.
 
 This plugin helps you be transparent about AI-generated content, for example in view of the transparency obligations of the European AI Act (Article 50). It is not legal advice: check which content you must disclose and how.
-
-Coming from the private "LSG Toolbox" plugin? On activation, its "visual notices" are imported and products keep their notice.
 
 == Installation ==
 
@@ -60,4 +58,4 @@ No. Everything runs on your site.
 == Changelog ==
 
 = 0.1.0 =
-* First release: custom notices, per post/page/product notice, image labels, shortcode, list column, WPML, import of LSG Toolbox notices.
+* First release: custom notices, per post/page/product notice, image labels, shortcode, list column, WPML.

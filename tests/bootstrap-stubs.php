@@ -22,20 +22,20 @@ function sanitize_text_field( $text ) {
 	return trim( preg_replace( '/\s+/', ' ', strip_tags( (string) $text ) ) );
 }
 
-$GLOBALS['saito_aid_failures'] = 0;
+$GLOBALS['saito_ai_disclosure_failures'] = 0;
 
-function saito_aid_assert( $label, $expected, $actual ) {
+function saito_ai_disclosure_assert( $label, $expected, $actual ) {
 	if ( $expected !== $actual ) {
-		$GLOBALS['saito_aid_failures']++;
+		$GLOBALS['saito_ai_disclosure_failures']++;
 		fwrite( STDERR, sprintf( "FAIL: %s (attendu %s, obtenu %s)\n", $label, var_export( $expected, true ), var_export( $actual, true ) ) );
 		return;
 	}
 	echo "OK: {$label}\n";
 }
 
-function saito_aid_tests_done() {
-	if ( $GLOBALS['saito_aid_failures'] > 0 ) {
-		fwrite( STDERR, "\n{$GLOBALS['saito_aid_failures']} échec(s).\n" );
+function saito_ai_disclosure_tests_done() {
+	if ( $GLOBALS['saito_ai_disclosure_failures'] > 0 ) {
+		fwrite( STDERR, "\n{$GLOBALS['saito_ai_disclosure_failures']} échec(s).\n" );
 		exit( 1 );
 	}
 	echo "\nTous les tests sont passés.\n";

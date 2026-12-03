@@ -9,11 +9,7 @@ Plugin WordPress de la famille Saito : signale aux visiteurs les textes et image
 - **Colonne « Mention IA »** dans les listes de contenus.
 - **WPML** (String Translation, domaine `saito-ai-disclosure`).
 
-Méta `_saito_aid_mention` (identifiant de la mention, exposée dans l'API REST). Filtres `saito_aid_mention_text` et `saito_aid_mention_html`.
-
-## Origine
-
-Reprend et généralise les « Mentions sur le visuel » de LSG Toolbox (liste réglable, choix par produit, petit texte en italique). À l'activation, les mentions de LSG Toolbox sont reprises et la méta `_custom_product_mention` est lue en repli : les produits gardent leur mention.
+Méta `_saito_ai_disclosure_mention` (identifiant de la mention, exposée dans l'API REST). Filtres `saito_ai_disclosure_mention_text` et `saito_ai_disclosure_mention_html`.
 
 ## Pistes pour les versions suivantes
 
@@ -39,7 +35,7 @@ Le menu « Saito » commun vient de [saito-hub](https://github.com/Lucas-tsl/sai
 
 ```
 saito-ai-disclosure.php   Point d'entrée, déclaration au menu Saito
-includes/settings.php     Réglages, mentions, WPML, reprise de LSG Toolbox
+includes/settings.php     Réglages, mentions, WPML
 includes/meta.php         Mention par contenu (boîte latérale) et par image (médiathèque)
 includes/frontend.php     Affichage (contenu, produit, images, shortcode)
 includes/admin.php        Page Saito > Mentions IA, colonne des listes

@@ -8,24 +8,24 @@
 
 defined( 'ABSPATH' ) || exit;
 
-add_action( 'wp_enqueue_scripts', 'saito_aid_enqueue_assets' );
-add_filter( 'the_content', 'saito_aid_filter_content', 20 );
-add_action( 'woocommerce_single_product_summary', 'saito_aid_product_summary', 21 );
-add_filter( 'render_block', 'saito_aid_render_block', 10, 3 );
-add_filter( 'woocommerce_single_product_image_thumbnail_html', 'saito_aid_product_gallery_image', 10, 2 );
-add_shortcode( 'saito_ai_disclosure', 'saito_aid_shortcode' );
+add_action( 'wp_enqueue_scripts', 'saito_ai_disclosure_enqueue_assets' );
+add_filter( 'the_content', 'saito_ai_disclosure_filter_content', 20 );
+add_action( 'woocommerce_single_product_summary', 'saito_ai_disclosure_product_summary', 21 );
+add_filter( 'render_block', 'saito_ai_disclosure_render_block', 10, 3 );
+add_filter( 'woocommerce_single_product_image_thumbnail_html', 'saito_ai_disclosure_product_gallery_image', 10, 2 );
+add_shortcode( 'saito_ai_disclosure', 'saito_ai_disclosure_shortcode' );
 
 /**
  * Feuille de style, avec la taille et la couleur réglées.
  */
-function saito_aid_enqueue_assets() {
-	wp_enqueue_style( 'saito-ai-disclosure', SAITO_AID_URL . 'assets/css/frontend.css', array(), SAITO_AID_VERSION );
+function saito_ai_disclosure_enqueue_assets() {
+	wp_enqueue_style( 'saito-ai-disclosure', SAITO_AI_DISCLOSURE_URL . 'assets/css/frontend.css', array(), SAITO_AI_DISCLOSURE_VERSION );
 	wp_add_inline_style(
 		'saito-ai-disclosure',
 		sprintf(
-			':root{--saito-aid-size:%dpx;--saito-aid-color:%s}',
-			(int) saito_aid_setting( 'font_size' ),
-			esc_attr( (string) saito_aid_setting( 'color' ) )
+			':root{--saito-ai-disclosure-size:%dpx;--saito-ai-disclosure-color:%s}',
+			(int) saito_ai_disclosure_setting( 'font_size' ),
+			esc_attr( (string) saito_ai_disclosure_setting( 'color' ) )
 		)
 	);
 }
@@ -37,15 +37,15 @@ function saito_aid_enqueue_assets() {
  * @param string $context 'content' (texte sous le contenu) ou 'image' (étiquette sur une image).
  * @return string
  */
-function saito_aid_mention_html( $mention, $context = 'content' ) {
-	$text = saito_aid_mention_text( $mention );
+function saito_ai_disclosure_mention_html( $mention, $context = 'content' ) {
+	$text = saito_ai_disclosure_mention_text( $mention );
 	if ( '' === $text ) {
 		return '';
 	}
 	if ( 'image' === $context ) {
-		$html = sprintf( '<span class="saito-aid-image-label" data-saito-aid="%1$s">%2$s</span>', esc_attr( $mention['key'] ), esc_html( $text ) );
+		$html = sprintf( '<span class="saito-ai-disclosure-image-label" data-saito-ai-disclosure="%1$s">%2$s</span>', esc_attr( $mention['key'] ), esc_html( $text ) );
 	} else {
-		$html = sprintf( '<p class="saito-aid-mention" data-saito-aid="%1$s">%2$s</p>', esc_attr( $mention['key'] ), esc_html( $text ) );
+		$html = sprintf( '<p class="saito-ai-disclosure-mention" data-saito-ai-disclosure="%1$s">%2$s</p>', esc_attr( $mention['key'] ), esc_html( $text ) );
 	}
 
 	/**
@@ -55,7 +55,7 @@ function saito_aid_mention_html( $mention, $context = 'content' ) {
 	 * @param array  $mention Mention (key, label, text).
 	 * @param string $context 'content' ou 'image'.
 	 */
-	return (string) apply_filters( 'saito_aid_mention_html', $html, $mention, $context );
+	return (string) apply_filters( 'saito_ai_disclosure_mention_html', $html, $mention, $context );
 }
 
 /**
@@ -65,7 +65,7 @@ function saito_aid_mention_html( $mention, $context = 'content' ) {
  * @param int $post_id Contenu.
  * @return bool
  */
-function saito_aid_is_wc_product( $post_id ) {
+function saito_ai_disclosure_is_wc_product( $post_id ) {
 	return function_exists( 'wc_get_product' ) && 'product' === get_post_type( $post_id );
 }
 
@@ -75,24 +75,24 @@ function saito_aid_is_wc_product( $post_id ) {
  * @param string $content Contenu.
  * @return string
  */
-function saito_aid_filter_content( $content ) {
-	if ( 'manual' === saito_aid_setting( 'position' ) || doing_filter( 'get_the_excerpt' ) ) {
+function saito_ai_disclosure_filter_content( $content ) {
+	if ( 'manual' === saito_ai_disclosure_setting( 'position' ) || doing_filter( 'get_the_excerpt' ) ) {
 		return $content;
 	}
-	$post_types = saito_aid_post_types();
+	$post_types = saito_ai_disclosure_post_types();
 	if ( ! $post_types || ! is_singular( $post_types ) || ! in_the_loop() || ! is_main_query() ) {
 		return $content;
 	}
 	$post_id = get_the_ID();
-	if ( (int) $post_id !== (int) get_queried_object_id() || saito_aid_is_wc_product( $post_id ) ) {
+	if ( (int) $post_id !== (int) get_queried_object_id() || saito_ai_disclosure_is_wc_product( $post_id ) ) {
 		return $content;
 	}
-	$mention = saito_aid_get_post_mention( $post_id );
+	$mention = saito_ai_disclosure_get_post_mention( $post_id );
 	if ( ! $mention ) {
 		return $content;
 	}
-	$html = saito_aid_mention_html( $mention );
-	return 'before' === saito_aid_setting( 'position' ) ? $html . $content : $content . $html;
+	$html = saito_ai_disclosure_mention_html( $mention );
+	return 'before' === saito_ai_disclosure_setting( 'position' ) ? $html . $content : $content . $html;
 }
 
 /**
@@ -101,28 +101,28 @@ function saito_aid_filter_content( $content ) {
  *
  * @return string
  */
-function saito_aid_product_mention_once() {
+function saito_ai_disclosure_product_mention_once() {
 	static $done = array();
 	$post_id     = get_the_ID();
-	if ( 'manual' === saito_aid_setting( 'position' ) || ! $post_id || isset( $done[ $post_id ] ) ) {
+	if ( 'manual' === saito_ai_disclosure_setting( 'position' ) || ! $post_id || isset( $done[ $post_id ] ) ) {
 		return '';
 	}
-	if ( ! function_exists( 'is_product' ) || ! is_product() || (int) $post_id !== (int) get_queried_object_id() || ! in_array( 'product', saito_aid_post_types(), true ) ) {
+	if ( ! function_exists( 'is_product' ) || ! is_product() || (int) $post_id !== (int) get_queried_object_id() || ! in_array( 'product', saito_ai_disclosure_post_types(), true ) ) {
 		return '';
 	}
-	$mention = saito_aid_get_post_mention( $post_id );
+	$mention = saito_ai_disclosure_get_post_mention( $post_id );
 	if ( ! $mention ) {
 		return '';
 	}
 	$done[ $post_id ] = true;
-	return saito_aid_mention_html( $mention );
+	return saito_ai_disclosure_mention_html( $mention );
 }
 
 /**
  * Résumé du produit (thème classique), après la description courte.
  */
-function saito_aid_product_summary() {
-	echo saito_aid_product_mention_once(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- échappé dans saito_aid_mention_html().
+function saito_ai_disclosure_product_summary() {
+	echo saito_ai_disclosure_product_mention_once(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- échappé dans saito_ai_disclosure_mention_html().
 }
 
 /**
@@ -134,14 +134,14 @@ function saito_aid_product_summary() {
  * @param WP_Block $instance Instance (contexte).
  * @return string
  */
-function saito_aid_render_block( $content, $block, $instance = null ) {
+function saito_ai_disclosure_render_block( $content, $block, $instance = null ) {
 	$name = isset( $block['blockName'] ) ? $block['blockName'] : '';
 
 	if ( 'core/post-excerpt' === $name ) {
-		return $content . saito_aid_product_mention_once();
+		return $content . saito_ai_disclosure_product_mention_once();
 	}
 
-	if ( ! saito_aid_setting( 'image_labels' ) || '' === $content ) {
+	if ( ! saito_ai_disclosure_setting( 'image_labels' ) || '' === $content ) {
 		return $content;
 	}
 
@@ -154,11 +154,11 @@ function saito_aid_render_block( $content, $block, $instance = null ) {
 	if ( ! $attachment_id ) {
 		return $content;
 	}
-	$mention = saito_aid_get_post_mention( $attachment_id );
+	$mention = saito_ai_disclosure_get_post_mention( $attachment_id );
 	if ( ! $mention ) {
 		return $content;
 	}
-	return saito_aid_add_image_label( $content, $mention, 'figure' );
+	return saito_ai_disclosure_add_image_label( $content, $mention, 'figure' );
 }
 
 /**
@@ -169,16 +169,16 @@ function saito_aid_render_block( $content, $block, $instance = null ) {
  * @param string $tag     Balise du conteneur (figure, div).
  * @return string
  */
-function saito_aid_add_image_label( $html, $mention, $tag ) {
+function saito_ai_disclosure_add_image_label( $html, $mention, $tag ) {
 	$pos = strrpos( $html, '</' . $tag . '>' );
 	if ( false === $pos ) {
 		return $html;
 	}
-	$html = substr_replace( $html, saito_aid_mention_html( $mention, 'image' ), $pos, 0 );
+	$html = substr_replace( $html, saito_ai_disclosure_mention_html( $mention, 'image' ), $pos, 0 );
 
 	$processor = new WP_HTML_Tag_Processor( $html );
 	if ( $processor->next_tag( $tag ) ) {
-		$processor->add_class( 'saito-aid-has-label' );
+		$processor->add_class( 'saito-ai-disclosure-has-label' );
 		$html = $processor->get_updated_html();
 	}
 	return $html;
@@ -191,12 +191,12 @@ function saito_aid_add_image_label( $html, $mention, $tag ) {
  * @param int    $attachment_id Image.
  * @return string
  */
-function saito_aid_product_gallery_image( $html, $attachment_id ) {
-	if ( ! saito_aid_setting( 'image_labels' ) ) {
+function saito_ai_disclosure_product_gallery_image( $html, $attachment_id ) {
+	if ( ! saito_ai_disclosure_setting( 'image_labels' ) ) {
 		return $html;
 	}
-	$mention = saito_aid_get_post_mention( $attachment_id );
-	return $mention ? saito_aid_add_image_label( $html, $mention, 'div' ) : $html;
+	$mention = saito_ai_disclosure_get_post_mention( $attachment_id );
+	return $mention ? saito_ai_disclosure_add_image_label( $html, $mention, 'div' ) : $html;
 }
 
 /**
@@ -206,7 +206,7 @@ function saito_aid_product_gallery_image( $html, $attachment_id ) {
  * @param array|string $atts Attributs.
  * @return string
  */
-function saito_aid_shortcode( $atts ) {
+function saito_ai_disclosure_shortcode( $atts ) {
 	$atts = shortcode_atts(
 		array(
 			'id'      => 0,
@@ -216,9 +216,9 @@ function saito_aid_shortcode( $atts ) {
 		'saito_ai_disclosure'
 	);
 	if ( '' !== $atts['mention'] ) {
-		$mention = saito_aid_get_mention( sanitize_key( $atts['mention'] ) );
+		$mention = saito_ai_disclosure_get_mention( sanitize_key( $atts['mention'] ) );
 	} else {
-		$mention = saito_aid_get_post_mention( $atts['id'] ? absint( $atts['id'] ) : get_the_ID() );
+		$mention = saito_ai_disclosure_get_post_mention( $atts['id'] ? absint( $atts['id'] ) : get_the_ID() );
 	}
-	return $mention ? saito_aid_mention_html( $mention ) : '';
+	return $mention ? saito_ai_disclosure_mention_html( $mention ) : '';
 }
