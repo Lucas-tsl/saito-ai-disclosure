@@ -1,0 +1,29 @@
+/* Saito AI Disclosure : mentions IA (texte et étiquettes d'images). */
+
+.saito-aid-mention {
+	margin: 0.5em 0 1em;
+	color: var(--saito-aid-color, #767676);
+	font-size: var(--saito-aid-size, 12px);
+	font-style: italic;
+	line-height: 1.4;
+}
+
+.saito-aid-has-label {
+	position: relative;
+}
+
+.saito-aid-image-label {
+	position: absolute;
+	bottom: 8px;
+	left: 8px;
+	z-index: 2;
+	max-width: calc(100% - 16px);
+	padding: 2px 8px;
+	border-radius: 3px;
+	background: rgba(0, 0, 0, 0.65);
+	color: #fff;
+	font-size: var(--saito-aid-size, 12px);
+	font-style: normal;
+	line-height: 1.5;
+	pointer-events: none;
+}

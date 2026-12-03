@@ -1,0 +1,14 @@
+/* Saito AI Disclosure : page Saito > Mentions IA. */
+
+.saito-aid-mentions {
+	max-width: 1100px;
+}
+
+.saito-aid-mentions td {
+	vertical-align: middle;
+}
+
+.saito-aid-mentions .saito-aid-key[readonly] {
+	background: #f6f7f7;
+	color: #50575e;
+}
