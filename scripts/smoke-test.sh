@@ -128,8 +128,8 @@ check "administration : une carte par mention (4)" 'class="saito-ai-disclosure-r
 [ "$(grep -o 'class="saito-ai-disclosure-row"' <<<"$ADMIN" | wc -l)" -ge 5 ] && echo "OK: administration : 4 cartes + modèle" || { echo "FAIL: administration : nombre de cartes"; FAIL=1; }
 check "administration : libellés visibles" 'for="saito-ai-disclosure-0-label"' "$ADMIN"
 check_absent "aucune erreur PHP dans l'administration" "Fatal error\|Warning:\|Notice:" "$ADMIN"
-check "administration : type de source par mention" 'name="saito_ai_disclosure_settings[mentions][0][source]"' "$ADMIN"
-check "administration : détection à l'import" 'saito_ai_disclosure_settings[detect_import]' "$ADMIN"
+check "administration : type de source par mention" 'name="saito_ai_disclosure_settings\[mentions\]\[0\]\[source\]"' "$ADMIN"
+check "administration : détection à l'import" 'saito_ai_disclosure_settings\[detect_import\]' "$ADMIN"
 check "administration : aperçu des couleurs" 'class="saito-ai-disclosure-sample"' "$ADMIN"
 
 # Registre IA : page et export CSV.
