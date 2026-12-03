@@ -110,6 +110,8 @@ for required in (
     'saito-ai-disclosure/uninstall.php',
     'saito-ai-disclosure/assets/js/admin.js',
     'saito-ai-disclosure/assets/css/frontend.css',
+    'saito-ai-disclosure/assets/icons/eu/ai-generated-black.svg',
+    'saito-ai-disclosure/assets/icons/eu/LICENSE.txt',
     'saito-ai-disclosure/includes/saito-hub/load.php',
 ):
     assert required in names, f"Fichier manquant dans le zip : {required} (.distignore trop large ?)"

@@ -1,6 +1,10 @@
-/* Saito AI Disclosure : mentions IA (texte et étiquettes d'images). */
+/* Saito AI Disclosure : mentions IA (texte, icône) et étiquettes d'images. */
 
 .saito-ai-disclosure-mention {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5em;
+	align-items: center;
 	margin: 0.5em 0 1em;
 	color: var(--saito-ai-disclosure-color, #767676);
 	font-size: var(--saito-ai-disclosure-size, 12px);
@@ -8,15 +12,28 @@
 	line-height: 1.4;
 }
 
+.saito-ai-disclosure-icon {
+	display: block;
+	flex: none;
+	width: auto;
+	max-width: 100%;
+	height: var(--saito-ai-disclosure-icon-size, 24px);
+	margin: 0;
+	box-shadow: none;
+}
+
 .saito-ai-disclosure-has-label {
 	position: relative;
 }
 
 .saito-ai-disclosure-image-label {
+	display: flex;
 	position: absolute;
 	bottom: 8px;
 	left: 8px;
 	z-index: 2;
+	gap: 0.4em;
+	align-items: center;
 	max-width: calc(100% - 16px);
 	padding: 2px 8px;
 	border-radius: 3px;
@@ -26,4 +43,10 @@
 	font-style: normal;
 	line-height: 1.5;
 	pointer-events: none;
+}
+
+/* Icône seule sur une image : pas de fond, l'icône a déjà le sien. */
+.saito-ai-disclosure-image-label--icon {
+	padding: 0;
+	background: none;
 }

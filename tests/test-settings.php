@@ -1,6 +1,6 @@
 <?php
 /**
- * Réglages : nettoyage des mentions.
+ * Réglages : nettoyage des mentions, icônes de l'UE.
  * Exécuté par la CI via `php tests/test-settings.php`.
  */
 
@@ -30,5 +30,43 @@ saito_ai_disclosure_assert( 'nettoyage : doublon suffixé', 'ai_generated_2', $c
 saito_ai_disclosure_assert( 'nettoyage : entrée non tableau', array(), saito_ai_disclosure_sanitize_mentions( 'texte' ) );
 
 saito_ai_disclosure_assert( 'identifiant : nom sans lettres', 'mention', saito_ai_disclosure_key_from_label( '!!!' ) );
+
+// Mode d'affichage et icône.
+$icons = saito_ai_disclosure_sanitize_mentions(
+	array(
+		array( 'key' => 'a', 'text' => 'A', 'display' => 'icon', 'icon' => 'eu_ai_generated', 'icon_id' => '12' ),
+		array( 'key' => 'b', 'text' => 'B', 'display' => 'both', 'icon' => 'custom', 'icon_id' => '34' ),
+		array( 'key' => 'c', 'text' => 'C', 'display' => 'icon', 'icon' => 'custom', 'icon_id' => '' ),
+		array( 'key' => 'd', 'text' => 'D', 'display' => 'both', 'icon' => 'inconnue' ),
+		array( 'key' => 'e', 'text' => 'E', 'display' => 'clignotant', 'icon' => 'eu_ai' ),
+		array( 'key' => 'f', 'text' => 'F' ),
+	)
+);
+saito_ai_disclosure_assert( 'icône UE : mode gardé', 'icon', $icons[0]['display'] );
+saito_ai_disclosure_assert( 'icône UE : identifiant d\'image ignoré', 0, $icons[0]['icon_id'] );
+saito_ai_disclosure_assert( 'médiathèque : image gardée', 34, $icons[1]['icon_id'] );
+saito_ai_disclosure_assert( 'médiathèque sans image : texte seul', 'text', $icons[2]['display'] );
+saito_ai_disclosure_assert( 'icône inconnue : retirée', '', $icons[3]['icon'] );
+saito_ai_disclosure_assert( 'icône inconnue : texte seul', 'text', $icons[3]['display'] );
+saito_ai_disclosure_assert( 'mode inconnu : texte', 'text', $icons[4]['display'] );
+saito_ai_disclosure_assert( 'ancienne mention sans champs : texte', array( 'text', '', 0 ), array( $icons[5]['display'], $icons[5]['icon'], $icons[5]['icon_id'] ) );
+
+// Fichiers des icônes de l'UE (tous présents dans assets/icons/eu/).
+saito_ai_disclosure_assert( 'fichier : AI GENERATED blanche', 'ai-generated-white.svg', saito_ai_disclosure_eu_icon_file( 'eu_ai_generated', 'white' ) );
+saito_ai_disclosure_assert( 'fichier : variante inconnue', '', saito_ai_disclosure_eu_icon_file( 'eu_ai', 'rouge' ) );
+saito_ai_disclosure_assert( 'fichier : icône inconnue', '', saito_ai_disclosure_eu_icon_file( 'custom', 'black' ) );
+$missing = array();
+foreach ( array_keys( saito_ai_disclosure_eu_icons() ) as $icon ) {
+	foreach ( array_keys( saito_ai_disclosure_icon_variants() ) as $variant ) {
+		$file = saito_ai_disclosure_eu_icon_file( $icon, $variant );
+		if ( ! is_file( __DIR__ . '/../assets/icons/eu/' . $file ) ) {
+			$missing[] = $file;
+		}
+	}
+}
+saito_ai_disclosure_assert( 'fichiers : les 12 icônes existent', array(), $missing );
+
+$normalized = saito_ai_disclosure_normalize_mention( array( 'key' => 'x', 'text' => 'X' ) );
+saito_ai_disclosure_assert( 'normalisation : mode texte par défaut', 'text', $normalized['display'] );
 
 saito_ai_disclosure_tests_done();

@@ -2,12 +2,15 @@
 
 Plugin WordPress de la famille Saito : signale aux visiteurs les textes et images générés ou modifiés par intelligence artificielle.
 
+- **Texte, icône ou les deux** : icônes officielles de l'UE « AI », « AI GENERATED », « AI MODIFIED » (Commission européenne, 4 variantes, embarquées dans `assets/icons/eu/`) ou image de la médiathèque. En mode icône seule, le texte de la mention est le texte alternatif.
 - **Mentions réglables** : « Contenu généré par IA », « Rédigé avec l'aide de l'IA », « Image générée par IA », « Visuel modifié par IA »… (Saito → Mentions IA).
 - **Par contenu** : boîte « Mention IA » sur les articles, pages, produits (et tout type de contenu public). Mention affichée sous ou au-dessus du contenu, sous la description courte des produits WooCommerce.
 - **Par image** : champ « Mention IA » dans la médiathèque, étiquette sur l'image (blocs Image et Image mise en avant, galerie produit).
 - **Shortcode** `[saito_ai_disclosure]` (`id="123"`, `mention="ai_generated"`).
 - **Colonne « Mention IA »** dans les listes de contenus.
 - **WPML** (String Translation, domaine `saito-ai-disclosure`).
+
+Icônes de l'UE : libres d'utilisation sans attribution (voir `assets/icons/eu/LICENSE.txt`) ; leur usage est facultatif et ne vaut pas conformité à l'article 50 à lui seul.
 
 Méta `_saito_ai_disclosure_mention` (identifiant de la mention, exposée dans l'API REST). Filtres `saito_ai_disclosure_mention_text` et `saito_ai_disclosure_mention_html`.
 
@@ -39,8 +42,9 @@ includes/settings.php     Réglages, mentions, WPML
 includes/meta.php         Mention par contenu (boîte latérale) et par image (médiathèque)
 includes/frontend.php     Affichage (contenu, produit, images, shortcode)
 includes/admin.php        Page Saito > Mentions IA, colonne des listes
-assets/css/frontend.css   Styles des mentions et étiquettes
-assets/js/admin.js        Ajout / suppression de mentions
+assets/css/frontend.css   Styles des mentions, icônes et étiquettes
+assets/icons/eu/          Icônes de l'UE (SVG d'origine, renommés)
+assets/js/admin.js        Mentions, choix de l'icône (médiathèque), aperçu
 ```
 
 ## Licence

@@ -11,31 +11,45 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Mentions proposées à l'installation. Chaque mention a un identifiant
  * (enregistré sur les contenus : ne pas le changer une fois utilisé), un nom
- * affiché dans l'administration et le texte affiché aux visiteurs.
+ * affiché dans l'administration, le texte affiché aux visiteurs (et texte
+ * alternatif de l'icône), un mode d'affichage (texte, icône ou les deux) et
+ * une icône (icône de l'UE ou image de la médiathèque).
  *
- * @return array<int,array{key:string,label:string,text:string}>
+ * @return array<int,array>
  */
 function saito_ai_disclosure_default_mentions() {
 	return array(
 		array(
-			'key'   => 'ai_generated',
-			'label' => __( 'Généré par IA', 'saito-ai-disclosure' ),
-			'text'  => __( 'Contenu généré par intelligence artificielle.', 'saito-ai-disclosure' ),
+			'key'     => 'ai_generated',
+			'label'   => __( 'Généré par IA', 'saito-ai-disclosure' ),
+			'text'    => __( 'Contenu généré par intelligence artificielle.', 'saito-ai-disclosure' ),
+			'display' => 'both',
+			'icon'    => 'eu_ai_generated',
+			'icon_id' => 0,
 		),
 		array(
-			'key'   => 'ai_assisted',
-			'label' => __( 'Rédigé avec l\'aide de l\'IA', 'saito-ai-disclosure' ),
-			'text'  => __( 'Texte rédigé avec l\'aide de l\'intelligence artificielle, relu par notre équipe.', 'saito-ai-disclosure' ),
+			'key'     => 'ai_assisted',
+			'label'   => __( 'Rédigé avec l\'aide de l\'IA', 'saito-ai-disclosure' ),
+			'text'    => __( 'Texte rédigé avec l\'aide de l\'intelligence artificielle, relu par notre équipe.', 'saito-ai-disclosure' ),
+			'display' => 'both',
+			'icon'    => 'eu_ai',
+			'icon_id' => 0,
 		),
 		array(
-			'key'   => 'ai_image',
-			'label' => __( 'Image générée par IA', 'saito-ai-disclosure' ),
-			'text'  => __( 'Image générée par IA', 'saito-ai-disclosure' ),
+			'key'     => 'ai_image',
+			'label'   => __( 'Image générée par IA', 'saito-ai-disclosure' ),
+			'text'    => __( 'Image générée par IA', 'saito-ai-disclosure' ),
+			'display' => 'both',
+			'icon'    => 'eu_ai_generated',
+			'icon_id' => 0,
 		),
 		array(
-			'key'   => 'ai_edited',
-			'label' => __( 'Visuel modifié par IA', 'saito-ai-disclosure' ),
-			'text'  => __( 'Visuel modifié par IA', 'saito-ai-disclosure' ),
+			'key'     => 'ai_edited',
+			'label'   => __( 'Visuel modifié par IA', 'saito-ai-disclosure' ),
+			'text'    => __( 'Visuel modifié par IA', 'saito-ai-disclosure' ),
+			'display' => 'both',
+			'icon'    => 'eu_ai_modified',
+			'icon_id' => 0,
 		),
 	);
 }
@@ -47,12 +61,88 @@ function saito_ai_disclosure_default_mentions() {
  */
 function saito_ai_disclosure_default_settings() {
 	return array(
-		'mentions'     => saito_ai_disclosure_default_mentions(),
-		'post_types'   => array( 'post', 'page', 'product' ),
-		'position'     => 'after', // 'before', 'after' ou 'manual' (shortcode seulement).
-		'image_labels' => 1,
-		'font_size'    => 12,
-		'color'        => '#767676',
+		'mentions'      => saito_ai_disclosure_default_mentions(),
+		'post_types'    => array( 'post', 'page', 'product' ),
+		'position'      => 'after', // 'before', 'after' ou 'manual' (shortcode seulement).
+		'image_labels'  => 1,
+		'font_size'     => 12,
+		'color'         => '#767676',
+		'icon_size'     => 24, // Hauteur des icônes, en pixels.
+		'icon_variant'  => 'black', // Icônes de l'UE sous les contenus.
+		'image_variant' => 'black', // Icônes de l'UE sur les images.
+	);
+}
+
+/**
+ * Icônes de l'UE pour signaler un contenu généré par IA (Commission
+ * européenne, libres d'utilisation : voir assets/icons/eu/LICENSE.txt).
+ *
+ * @return array<string,array{label:string,file:string}>
+ */
+function saito_ai_disclosure_eu_icons() {
+	return array(
+		'eu_ai'           => array(
+			'label' => __( 'Icône UE « AI »', 'saito-ai-disclosure' ),
+			'file'  => 'ai',
+		),
+		'eu_ai_generated' => array(
+			'label' => __( 'Icône UE « AI GENERATED »', 'saito-ai-disclosure' ),
+			'file'  => 'ai-generated',
+		),
+		'eu_ai_modified'  => array(
+			'label' => __( 'Icône UE « AI MODIFIED »', 'saito-ai-disclosure' ),
+			'file'  => 'ai-modified',
+		),
+	);
+}
+
+/**
+ * Variantes des icônes de l'UE.
+ *
+ * @return array<string,string> Variante => libellé.
+ */
+function saito_ai_disclosure_icon_variants() {
+	return array(
+		'black'    => __( 'Noire', 'saito-ai-disclosure' ),
+		'white'    => __( 'Blanche', 'saito-ai-disclosure' ),
+		'black-50' => __( 'Noire, transparente à 50 %', 'saito-ai-disclosure' ),
+		'white-50' => __( 'Blanche, transparente à 50 %', 'saito-ai-disclosure' ),
+	);
+}
+
+/**
+ * Fichier d'une icône de l'UE (« ai-generated-white.svg »), vide si
+ * l'icône ou la variante est inconnue.
+ *
+ * @param string $icon    Icône (eu_ai, eu_ai_generated, eu_ai_modified).
+ * @param string $variant Variante (black, white, black-50, white-50).
+ * @return string
+ */
+function saito_ai_disclosure_eu_icon_file( $icon, $variant ) {
+	$icons = saito_ai_disclosure_eu_icons();
+	if ( ! isset( $icons[ $icon ] ) || ! array_key_exists( $variant, saito_ai_disclosure_icon_variants() ) ) {
+		return '';
+	}
+	return $icons[ $icon ]['file'] . '-' . $variant . '.svg';
+}
+
+/**
+ * Complète une mention avec les champs d'affichage par défaut.
+ *
+ * @param array $mention Mention.
+ * @return array
+ */
+function saito_ai_disclosure_normalize_mention( $mention ) {
+	return array_merge(
+		array(
+			'key'     => '',
+			'label'   => '',
+			'text'    => '',
+			'display' => 'text',
+			'icon'    => '',
+			'icon_id' => 0,
+		),
+		(array) $mention
 	);
 }
 
@@ -85,8 +175,11 @@ function saito_ai_disclosure_setting( $key ) {
  * - identifiant vide : déduit du nom ;
  * - identifiants en double : suffixe _2, _3…
  *
- * @param mixed $rows Lignes envoyées (key, label, text).
- * @return array<int,array{key:string,label:string,text:string}>
+ * - mode d'affichage et icône limités aux valeurs connues ; icône
+ *   « médiathèque » sans image : texte seul.
+ *
+ * @param mixed $rows Lignes envoyées (key, label, text, display, icon, icon_id).
+ * @return array<int,array>
  */
 function saito_ai_disclosure_sanitize_mentions( $rows ) {
 	$out  = array();
@@ -117,10 +210,28 @@ function saito_ai_disclosure_sanitize_mentions( $rows ) {
 			++$i;
 		}
 		$seen[ $key ] = true;
-		$out[]        = array(
-			'key'   => $key,
-			'label' => $label,
-			'text'  => $text,
+
+		$display = isset( $row['display'] ) ? (string) $row['display'] : 'text';
+		$display = in_array( $display, array( 'text', 'icon', 'both' ), true ) ? $display : 'text';
+		$icon    = isset( $row['icon'] ) ? (string) $row['icon'] : '';
+		$icon_id = isset( $row['icon_id'] ) ? absint( $row['icon_id'] ) : 0;
+		if ( 'custom' !== $icon && ! array_key_exists( $icon, saito_ai_disclosure_eu_icons() ) ) {
+			$icon = '';
+		}
+		if ( 'custom' !== $icon ) {
+			$icon_id = 0;
+		}
+		if ( '' === $icon || ( 'custom' === $icon && ! $icon_id ) ) {
+			$display = 'text';
+		}
+
+		$out[] = array(
+			'key'     => $key,
+			'label'   => $label,
+			'text'    => $text,
+			'display' => $display,
+			'icon'    => $icon,
+			'icon_id' => $icon_id,
 		);
 	}
 	return $out;
@@ -157,7 +268,12 @@ function saito_ai_disclosure_sanitize_settings( $input ) {
 		'image_labels' => empty( $input['image_labels'] ) ? 0 : 1,
 		'font_size'    => min( 24, max( 9, (int) ( isset( $input['font_size'] ) ? $input['font_size'] : 12 ) ) ),
 		'color'        => $color ? $color : '#767676',
+		'icon_size'    => min( 96, max( 12, (int) ( isset( $input['icon_size'] ) ? $input['icon_size'] : 24 ) ) ),
 	);
+	foreach ( array( 'icon_variant', 'image_variant' ) as $field ) {
+		$variant       = isset( $input[ $field ] ) ? (string) $input[ $field ] : 'black';
+		$out[ $field ] = array_key_exists( $variant, saito_ai_disclosure_icon_variants() ) ? $variant : 'black';
+	}
 
 	saito_ai_disclosure_register_wpml_strings( $out['mentions'] );
 	return $out;
@@ -176,7 +292,7 @@ function saito_ai_disclosure_get_mention( $key ) {
 	}
 	foreach ( (array) saito_ai_disclosure_setting( 'mentions' ) as $mention ) {
 		if ( isset( $mention['key'] ) && $mention['key'] === $key ) {
-			return $mention;
+			return saito_ai_disclosure_normalize_mention( $mention );
 		}
 	}
 	return null;

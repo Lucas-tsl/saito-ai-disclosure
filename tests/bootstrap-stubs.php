@@ -15,6 +15,9 @@ function __( $text ) {
 function remove_accents( $text ) {
 	return strtr( (string) $text, array( 'é' => 'e', 'è' => 'e', 'ê' => 'e', 'à' => 'a', 'ç' => 'c', 'ô' => 'o', 'î' => 'i', 'ù' => 'u', 'É' => 'E' ) );
 }
+function absint( $value ) {
+	return abs( (int) $value );
+}
 function sanitize_key( $key ) {
 	return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $key ) );
 }

@@ -57,6 +57,7 @@ function saito_ai_disclosure_admin_assets( $hook ) {
 	if ( false === strpos( (string) $hook, 'saito-ai-disclosure' ) ) {
 		return;
 	}
+	wp_enqueue_media();
 	wp_enqueue_style( 'wp-color-picker' );
 	wp_enqueue_style( 'saito-ai-disclosure-admin', SAITO_AI_DISCLOSURE_URL . 'assets/css/admin.css', array(), SAITO_AI_DISCLOSURE_VERSION );
 	wp_enqueue_script( 'saito-ai-disclosure-admin', SAITO_AI_DISCLOSURE_URL . 'assets/js/admin.js', array( 'wp-color-picker' ), SAITO_AI_DISCLOSURE_VERSION, true );
@@ -65,6 +66,8 @@ function saito_ai_disclosure_admin_assets( $hook ) {
 		'saitoAiDisclosureAdmin',
 		array(
 			'confirmRemove' => __( 'Supprimer cette mention ? Les contenus qui l\'utilisent n\'afficheront plus rien.', 'saito-ai-disclosure' ),
+			'mediaTitle'    => __( 'Choisir l\'icône de la mention', 'saito-ai-disclosure' ),
+			'mediaButton'   => __( 'Utiliser cette image', 'saito-ai-disclosure' ),
 		)
 	);
 }
@@ -121,8 +124,51 @@ function saito_ai_disclosure_render_mention_row( $name, $index, $mention ) {
 		</td>
 		<td><input type="text" class="regular-text" name="<?php echo esc_attr( $prefix ); ?>[label]" value="<?php echo esc_attr( $is_new ? '' : $mention['label'] ); ?>" aria-label="<?php esc_attr_e( 'Nom (administration)', 'saito-ai-disclosure' ); ?>"></td>
 		<td><input type="text" class="large-text" name="<?php echo esc_attr( $prefix ); ?>[text]" value="<?php echo esc_attr( $is_new ? '' : $mention['text'] ); ?>" aria-label="<?php esc_attr_e( 'Texte affiché aux visiteurs', 'saito-ai-disclosure' ); ?>"></td>
+		<td class="saito-ai-disclosure-display-cell">
+			<?php saito_ai_disclosure_render_display_fields( $prefix, $mention ); ?>
+		</td>
 		<td><button type="button" class="button-link button-link-delete saito-ai-disclosure-remove"><?php esc_html_e( 'Supprimer', 'saito-ai-disclosure' ); ?></button></td>
 	</tr>
+	<?php
+}
+
+/**
+ * Champs « Affichage » d'une mention : mode, icône (UE ou médiathèque), aperçu.
+ *
+ * @param string $prefix  Préfixe des noms de champs.
+ * @param array  $mention Mention (vide pour une nouvelle ligne).
+ */
+function saito_ai_disclosure_render_display_fields( $prefix, $mention ) {
+	$mention = saito_ai_disclosure_normalize_mention( empty( $mention ) ? array( 'display' => 'both', 'icon' => 'eu_ai_generated' ) : $mention );
+	$preview = '';
+	if ( 'custom' === $mention['icon'] && $mention['icon_id'] ) {
+		$preview = (string) wp_get_attachment_image_url( (int) $mention['icon_id'], 'thumbnail' );
+	} elseif ( '' !== saito_ai_disclosure_eu_icon_file( $mention['icon'], 'black' ) ) {
+		$preview = SAITO_AI_DISCLOSURE_URL . 'assets/icons/eu/' . saito_ai_disclosure_eu_icon_file( $mention['icon'], 'black' );
+	}
+	$modes = array(
+		'text' => __( 'Texte', 'saito-ai-disclosure' ),
+		'icon' => __( 'Icône (texte en alternative)', 'saito-ai-disclosure' ),
+		'both' => __( 'Icône + texte', 'saito-ai-disclosure' ),
+	);
+	?>
+	<select name="<?php echo esc_attr( $prefix ); ?>[display]" aria-label="<?php esc_attr_e( 'Mode d\'affichage', 'saito-ai-disclosure' ); ?>">
+		<?php foreach ( $modes as $value => $label ) : ?>
+			<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $mention['display'], $value ); ?>><?php echo esc_html( $label ); ?></option>
+		<?php endforeach; ?>
+	</select>
+	<select class="saito-ai-disclosure-icon-select" name="<?php echo esc_attr( $prefix ); ?>[icon]" aria-label="<?php esc_attr_e( 'Icône', 'saito-ai-disclosure' ); ?>">
+		<option value="" data-src=""><?php esc_html_e( 'Aucune icône', 'saito-ai-disclosure' ); ?></option>
+		<?php foreach ( saito_ai_disclosure_eu_icons() as $value => $icon ) : ?>
+			<option value="<?php echo esc_attr( $value ); ?>" data-src="<?php echo esc_url( SAITO_AI_DISCLOSURE_URL . 'assets/icons/eu/' . saito_ai_disclosure_eu_icon_file( $value, 'black' ) ); ?>" <?php selected( $mention['icon'], $value ); ?>><?php echo esc_html( $icon['label'] ); ?></option>
+		<?php endforeach; ?>
+		<option value="custom" data-src="" <?php selected( $mention['icon'], 'custom' ); ?>><?php esc_html_e( 'Image de la médiathèque', 'saito-ai-disclosure' ); ?></option>
+	</select>
+	<span class="saito-ai-disclosure-media"<?php echo 'custom' === $mention['icon'] ? '' : ' hidden'; ?>>
+		<input type="hidden" class="saito-ai-disclosure-icon-id" name="<?php echo esc_attr( $prefix ); ?>[icon_id]" value="<?php echo esc_attr( $mention['icon_id'] ? $mention['icon_id'] : '' ); ?>">
+		<button type="button" class="button button-small saito-ai-disclosure-media-choose"><?php esc_html_e( 'Choisir une image', 'saito-ai-disclosure' ); ?></button>
+	</span>
+	<img class="saito-ai-disclosure-preview" src="<?php echo esc_url( $preview ); ?>" alt=""<?php echo '' === $preview ? ' hidden' : ''; ?>>
 	<?php
 }
 
@@ -151,6 +197,7 @@ function saito_ai_disclosure_render_admin_page() {
 						<th scope="col"><?php esc_html_e( 'Identifiant', 'saito-ai-disclosure' ); ?></th>
 						<th scope="col"><?php esc_html_e( 'Nom (administration)', 'saito-ai-disclosure' ); ?></th>
 						<th scope="col"><?php esc_html_e( 'Texte affiché aux visiteurs', 'saito-ai-disclosure' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Affichage', 'saito-ai-disclosure' ); ?></th>
 						<th scope="col"><span class="screen-reader-text"><?php esc_html_e( 'Actions', 'saito-ai-disclosure' ); ?></span></th>
 					</tr>
 				</thead>
@@ -163,6 +210,7 @@ function saito_ai_disclosure_render_admin_page() {
 				</tbody>
 			</table>
 			<template id="saito-ai-disclosure-row-template"><?php saito_ai_disclosure_render_mention_row( $name, '__INDEX__', array() ); ?></template>
+			<p class="description"><?php esc_html_e( 'Icônes de l\'UE : publiées par la Commission européenne pour signaler les contenus générés par IA (code de bonnes pratiques, article 50 du règlement sur l\'IA), libres d\'utilisation. Leur usage est facultatif et ne vaut pas, à lui seul, conformité au règlement ; il ne signifie pas non plus que le site a signé le code de bonnes pratiques.', 'saito-ai-disclosure' ); ?></p>
 			<p><button type="button" class="button saito-ai-disclosure-add"><?php esc_html_e( 'Ajouter une mention', 'saito-ai-disclosure' ); ?></button></p>
 
 			<h2><?php esc_html_e( 'Affichage', 'saito-ai-disclosure' ); ?></h2>
@@ -204,6 +252,28 @@ function saito_ai_disclosure_render_admin_page() {
 					<th scope="row"><label for="saito-ai-disclosure-font-size"><?php esc_html_e( 'Taille du texte', 'saito-ai-disclosure' ); ?></label></th>
 					<td><input type="number" id="saito-ai-disclosure-font-size" min="9" max="24" class="small-text" name="<?php echo esc_attr( $name ); ?>[font_size]" value="<?php echo esc_attr( $s['font_size'] ); ?>"> px</td>
 				</tr>
+				<tr>
+					<th scope="row"><label for="saito-ai-disclosure-icon-size"><?php esc_html_e( 'Hauteur des icônes', 'saito-ai-disclosure' ); ?></label></th>
+					<td><input type="number" id="saito-ai-disclosure-icon-size" min="12" max="96" class="small-text" name="<?php echo esc_attr( $name ); ?>[icon_size]" value="<?php echo esc_attr( $s['icon_size'] ); ?>"> px</td>
+				</tr>
+				<?php
+				$variant_rows = array(
+					'icon_variant'  => __( 'Icônes de l\'UE sous les contenus', 'saito-ai-disclosure' ),
+					'image_variant' => __( 'Icônes de l\'UE sur les images', 'saito-ai-disclosure' ),
+				);
+				foreach ( $variant_rows as $field => $row_label ) :
+					?>
+					<tr>
+						<th scope="row"><label for="saito-ai-disclosure-<?php echo esc_attr( $field ); ?>"><?php echo esc_html( $row_label ); ?></label></th>
+						<td>
+							<select id="saito-ai-disclosure-<?php echo esc_attr( $field ); ?>" name="<?php echo esc_attr( $name ); ?>[<?php echo esc_attr( $field ); ?>]">
+								<?php foreach ( saito_ai_disclosure_icon_variants() as $value => $label ) : ?>
+									<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $s[ $field ], $value ); ?>><?php echo esc_html( $label ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</td>
+					</tr>
+				<?php endforeach; ?>
 				<tr>
 					<th scope="row"><label for="saito-ai-disclosure-color"><?php esc_html_e( 'Couleur du texte', 'saito-ai-disclosure' ); ?></label></th>
 					<td><input type="text" id="saito-ai-disclosure-color" class="saito-ai-disclosure-color" name="<?php echo esc_attr( $name ); ?>[color]" value="<?php echo esc_attr( $s['color'] ); ?>" data-default-color="#767676"></td>

@@ -1,11 +1,56 @@
 /**
- * Saito AI Disclosure : liste des mentions (ajout / suppression de lignes)
- * et sélecteur de couleur de la page Saito > Mentions IA.
+ * Saito AI Disclosure : page Saito > Mentions IA. Ajout / suppression de
+ * mentions, choix de l'icône (icônes de l'UE ou image de la médiathèque)
+ * avec aperçu, sélecteur de couleur.
  */
 (function () {
 	"use strict";
 
 	var settings = window.saitoAiDisclosureAdmin || {};
+
+	function setPreview(cell, src) {
+		var preview = cell.querySelector(".saito-ai-disclosure-preview");
+		if (!preview) {
+			return;
+		}
+		preview.src = src || "";
+		preview.hidden = !src;
+	}
+
+	function onIconChange(select) {
+		var cell = select.closest(".saito-ai-disclosure-display-cell");
+		var media = cell.querySelector(".saito-ai-disclosure-media");
+		var isCustom = select.value === "custom";
+		media.hidden = !isCustom;
+		if (isCustom) {
+			setPreview(cell, media.getAttribute("data-src") || "");
+		} else {
+			setPreview(cell, select.options[select.selectedIndex].getAttribute("data-src"));
+		}
+	}
+
+	function openMedia(button) {
+		if (!window.wp || !window.wp.media) {
+			return;
+		}
+		var cell = button.closest(".saito-ai-disclosure-display-cell");
+		var media = cell.querySelector(".saito-ai-disclosure-media");
+		var frame = window.wp.media({
+			title: settings.mediaTitle,
+			button: { text: settings.mediaButton },
+			library: { type: "image" },
+			multiple: false,
+		});
+		frame.on("select", function () {
+			var attachment = frame.state().get("selection").first().toJSON();
+			var sizes = attachment.sizes || {};
+			var src = (sizes.thumbnail || sizes.medium || attachment).url;
+			cell.querySelector(".saito-ai-disclosure-icon-id").value = attachment.id;
+			media.setAttribute("data-src", src);
+			setPreview(cell, src);
+		});
+		frame.open();
+	}
 
 	function init() {
 		var table = document.querySelector(".saito-ai-disclosure-mentions tbody");
@@ -13,16 +58,34 @@
 		var addButton = document.querySelector(".saito-ai-disclosure-add");
 
 		if (table && template && addButton) {
+			table.querySelectorAll(".saito-ai-disclosure-media").forEach(function (media) {
+				var preview = media.parentNode.querySelector(".saito-ai-disclosure-preview");
+				if (!media.hidden && preview && preview.getAttribute("src")) {
+					media.setAttribute("data-src", preview.getAttribute("src"));
+				}
+			});
+
 			addButton.addEventListener("click", function () {
 				var html = template.innerHTML.replace(/__INDEX__/g, String(Date.now()));
 				table.insertAdjacentHTML("beforeend", html);
-				var inputs = table.lastElementChild ? table.lastElementChild.querySelectorAll("input") : [];
+				var inputs = table.lastElementChild ? table.lastElementChild.querySelectorAll("input[type=text]") : [];
 				if (inputs.length > 1) {
 					inputs[1].focus();
 				}
 			});
 
+			table.addEventListener("change", function (event) {
+				if (event.target.classList.contains("saito-ai-disclosure-icon-select")) {
+					onIconChange(event.target);
+				}
+			});
+
 			table.addEventListener("click", function (event) {
+				var choose = event.target.closest(".saito-ai-disclosure-media-choose");
+				if (choose) {
+					openMedia(choose);
+					return;
+				}
 				var button = event.target.closest(".saito-ai-disclosure-remove");
 				if (!button) {
 					return;

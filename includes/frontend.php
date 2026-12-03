@@ -16,43 +16,100 @@ add_filter( 'woocommerce_single_product_image_thumbnail_html', 'saito_ai_disclos
 add_shortcode( 'saito_ai_disclosure', 'saito_ai_disclosure_shortcode' );
 
 /**
- * Feuille de style, avec la taille et la couleur réglées.
+ * Feuille de style, avec la taille, la couleur et la hauteur des icônes réglées.
  */
 function saito_ai_disclosure_enqueue_assets() {
 	wp_enqueue_style( 'saito-ai-disclosure', SAITO_AI_DISCLOSURE_URL . 'assets/css/frontend.css', array(), SAITO_AI_DISCLOSURE_VERSION );
 	wp_add_inline_style(
 		'saito-ai-disclosure',
 		sprintf(
-			':root{--saito-ai-disclosure-size:%dpx;--saito-ai-disclosure-color:%s}',
+			':root{--saito-ai-disclosure-size:%1$dpx;--saito-ai-disclosure-color:%2$s;--saito-ai-disclosure-icon-size:%3$dpx}',
 			(int) saito_ai_disclosure_setting( 'font_size' ),
-			esc_attr( (string) saito_ai_disclosure_setting( 'color' ) )
+			esc_attr( (string) saito_ai_disclosure_setting( 'color' ) ),
+			(int) saito_ai_disclosure_setting( 'icon_size' )
 		)
 	);
 }
 
 /**
- * HTML d'une mention.
+ * HTML de l'icône d'une mention (vide si elle n'en a pas).
  *
  * @param array  $mention Mention.
- * @param string $context 'content' (texte sous le contenu) ou 'image' (étiquette sur une image).
+ * @param string $context 'content' ou 'image'.
+ * @param string $alt     Texte alternatif ('' si le texte est affiché à côté).
+ * @return string
+ */
+function saito_ai_disclosure_icon_html( $mention, $context, $alt ) {
+	if ( 'custom' === $mention['icon'] ) {
+		if ( ! $mention['icon_id'] ) {
+			return '';
+		}
+		return (string) wp_get_attachment_image(
+			(int) $mention['icon_id'],
+			'medium',
+			false,
+			array(
+				'class'    => 'saito-ai-disclosure-icon',
+				'alt'      => $alt,
+				'loading'  => 'lazy',
+				'decoding' => 'async',
+			)
+		);
+	}
+	$variant = saito_ai_disclosure_setting( 'image' === $context ? 'image_variant' : 'icon_variant' );
+	$file    = saito_ai_disclosure_eu_icon_file( $mention['icon'], (string) $variant );
+	if ( '' === $file ) {
+		return '';
+	}
+	return sprintf(
+		'<img class="saito-ai-disclosure-icon" src="%1$s" alt="%2$s" decoding="async">',
+		esc_url( SAITO_AI_DISCLOSURE_URL . 'assets/icons/eu/' . $file ),
+		esc_attr( $alt )
+	);
+}
+
+/**
+ * HTML d'une mention : texte, icône (le texte devient son texte alternatif)
+ * ou les deux (icône décorative à côté du texte).
+ *
+ * @param array  $mention Mention.
+ * @param string $context 'content' (sous le contenu) ou 'image' (étiquette sur une image).
  * @return string
  */
 function saito_ai_disclosure_mention_html( $mention, $context = 'content' ) {
-	$text = saito_ai_disclosure_mention_text( $mention );
+	$mention = saito_ai_disclosure_normalize_mention( $mention );
+	$text    = saito_ai_disclosure_mention_text( $mention );
 	if ( '' === $text ) {
 		return '';
 	}
-	if ( 'image' === $context ) {
-		$html = sprintf( '<span class="saito-ai-disclosure-image-label" data-saito-ai-disclosure="%1$s">%2$s</span>', esc_attr( $mention['key'] ), esc_html( $text ) );
-	} else {
-		$html = sprintf( '<p class="saito-ai-disclosure-mention" data-saito-ai-disclosure="%1$s">%2$s</p>', esc_attr( $mention['key'] ), esc_html( $text ) );
+
+	$display = $mention['display'];
+	$icon    = 'text' === $display ? '' : saito_ai_disclosure_icon_html( $mention, $context, 'icon' === $display ? $text : '' );
+	if ( '' === $icon ) {
+		$display = 'text';
 	}
+
+	$inner = $icon;
+	if ( 'icon' !== $display ) {
+		$inner .= '<span class="saito-ai-disclosure-text">' . esc_html( $text ) . '</span>';
+	}
+
+	$tag  = 'image' === $context ? 'span' : 'p';
+	$base = 'image' === $context ? 'saito-ai-disclosure-image-label' : 'saito-ai-disclosure-mention';
+	$html = sprintf(
+		'<%1$s class="%2$s %2$s--%3$s" data-saito-ai-disclosure="%4$s">%5$s</%1$s>',
+		$tag,
+		esc_attr( $base ),
+		esc_attr( $display ),
+		esc_attr( $mention['key'] ),
+		$inner
+	);
 
 	/**
 	 * Filtre le HTML d'une mention.
 	 *
 	 * @param string $html    HTML.
-	 * @param array  $mention Mention (key, label, text).
+	 * @param array  $mention Mention (key, label, text, display, icon, icon_id).
 	 * @param string $context 'content' ou 'image'.
 	 */
 	return (string) apply_filters( 'saito_ai_disclosure_mention_html', $html, $mention, $context );

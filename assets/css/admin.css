@@ -12,3 +12,29 @@
 	background: #f6f7f7;
 	color: #50575e;
 }
+
+.saito-ai-disclosure-display-cell {
+	min-width: 260px;
+}
+
+.saito-ai-disclosure-display-cell select,
+.saito-ai-disclosure-display-cell .saito-ai-disclosure-media {
+	display: block;
+	margin: 0 0 4px;
+}
+
+.saito-ai-disclosure-display-cell .saito-ai-disclosure-media[hidden],
+.saito-ai-disclosure-preview[hidden] {
+	display: none;
+}
+
+.saito-ai-disclosure-preview {
+	display: block;
+	width: auto;
+	max-width: 160px;
+	height: 28px;
+	margin-top: 4px;
+	padding: 2px;
+	border: 1px solid #dcdcde;
+	background: #fff;
+}
