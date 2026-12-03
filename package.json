@@ -1,6 +1,6 @@
 {
   "name": "saito-ai-disclosure",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Signalez les textes et images générés ou modifiés par IA.",
   "scripts": {

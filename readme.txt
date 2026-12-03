@@ -4,7 +4,7 @@ Tags: ai, artificial intelligence, disclosure, transparency, ai act
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,6 +66,10 @@ No. Everything runs on your site, and the EU icons are included in the plugin (n
 2. Settings: notices and display options.
 
 == Changelog ==
+
+= 0.1.1 =
+* With Saito FAQ active, product notices are chosen in a "Mention IA" tab of the shared Navi product panel (after FAQ and Stories) instead of a sidebar box.
+* Front-end stylesheet loaded only on pages that show a notice.
 
 = 0.1.0 =
 * First release: custom notices shown as text, EU AI icons or Media Library images, per post/page/product notice, image labels, shortcode, list column, WPML.
