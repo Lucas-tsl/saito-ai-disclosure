@@ -8,7 +8,7 @@ Stable tag: 0.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Tell your visitors which texts and images were generated or edited with AI: text notices or the official EU AI icons, per post, page, product or image.
+Show which texts and images were generated or edited with AI: text notices or official EU AI icons on posts, pages, products and images.
 
 == Description ==
 

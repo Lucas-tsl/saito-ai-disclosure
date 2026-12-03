@@ -16,10 +16,12 @@ add_filter( 'woocommerce_single_product_image_thumbnail_html', 'saito_ai_disclos
 add_shortcode( 'saito_ai_disclosure', 'saito_ai_disclosure_shortcode' );
 
 /**
- * Feuille de style, avec la taille, la couleur et la hauteur des icônes réglées.
+ * Feuille de style, avec la taille, la couleur et la hauteur des icônes
+ * réglées. Seulement déclarée : elle n'est chargée que sur les pages qui
+ * affichent une mention (voir saito_ai_disclosure_mention_html()).
  */
 function saito_ai_disclosure_enqueue_assets() {
-	wp_enqueue_style( 'saito-ai-disclosure', SAITO_AI_DISCLOSURE_URL . 'assets/css/frontend.css', array(), SAITO_AI_DISCLOSURE_VERSION );
+	wp_register_style( 'saito-ai-disclosure', SAITO_AI_DISCLOSURE_URL . 'assets/css/frontend.css', array(), SAITO_AI_DISCLOSURE_VERSION );
 	wp_add_inline_style(
 		'saito-ai-disclosure',
 		sprintf(
@@ -82,6 +84,7 @@ function saito_ai_disclosure_mention_html( $mention, $context = 'content' ) {
 	if ( '' === $text ) {
 		return '';
 	}
+	wp_enqueue_style( 'saito-ai-disclosure' );
 
 	$display = $mention['display'];
 	$icon    = 'text' === $display ? '' : saito_ai_disclosure_icon_html( $mention, $context, 'icon' === $display ? $text : '' );
