@@ -78,6 +78,24 @@ HTML=$(curl -fsSL "$URL/?p=$POST")
 check "icône seule : texte alternatif" 'alt="Contenu généré par intelligence artificielle."' "$HTML"
 check "hauteur propre à la mention (48 px)" 'width="152" height="48" style="height:48px;width:auto"' "$HTML"
 
+# Couleurs personnalisées : SVG dans la page, aux couleurs réglées.
+WP eval '
+$s = get_option( "saito_ai_disclosure_settings", saito_ai_disclosure_default_settings() );
+$s["icon_variant"] = "custom"; $s["icon_bg_color"] = "#7b2cbf"; $s["icon_text_color"] = "#ffd166";
+update_option( "saito_ai_disclosure_settings", $s );
+'
+HTML=$(curl -fsSL "$URL/?p=$POST")
+check "couleurs personnalisées : SVG dans la page" '<svg class="saito-ai-disclosure-icon"' "$HTML"
+check "couleurs personnalisées : fond" 'fill="#7b2cbf"' "$HTML"
+check "couleurs personnalisées : texte" 'fill="#ffd166"' "$HTML"
+check "couleurs personnalisées : texte alternatif" 'role="img" aria-label="Contenu généré par intelligence artificielle."' "$HTML"
+check "couleurs personnalisées : taille gardée" 'height="48" style="height:48px;width:auto"' "$HTML"
+WP eval '
+$s = get_option( "saito_ai_disclosure_settings" );
+$s["icon_variant"] = "black";
+update_option( "saito_ai_disclosure_settings", $s );
+'
+
 # Shortcode avec une mention précise.
 SC=$(WP post create --post_type=page --post_title="Shortcode" --post_status=publish --post_content='[saito_ai_disclosure mention="ai_edited"]' --porcelain | ID)
 HTML=$(curl -fsSL "$URL/?page_id=$SC")

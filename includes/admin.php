@@ -278,13 +278,39 @@ function saito_ai_disclosure_render_admin_page() {
 						<th scope="row"><label for="saito-ai-disclosure-<?php echo esc_attr( $field ); ?>"><?php echo esc_html( $row_label ); ?></label></th>
 						<td>
 							<select id="saito-ai-disclosure-<?php echo esc_attr( $field ); ?>" name="<?php echo esc_attr( $name ); ?>[<?php echo esc_attr( $field ); ?>]">
-								<?php foreach ( saito_ai_disclosure_icon_variants() as $value => $label ) : ?>
+								<?php foreach ( saito_ai_disclosure_variant_choices() as $value => $label ) : ?>
 									<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $s[ $field ], $value ); ?>><?php echo esc_html( $label ); ?></option>
 								<?php endforeach; ?>
 							</select>
 						</td>
 					</tr>
 				<?php endforeach; ?>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Couleurs personnalisées des icônes de l\'UE', 'saito-ai-disclosure' ); ?></th>
+					<td>
+						<p>
+							<label for="saito-ai-disclosure-icon-bg"><?php esc_html_e( 'Fond', 'saito-ai-disclosure' ); ?></label><br>
+							<input type="text" id="saito-ai-disclosure-icon-bg" class="saito-ai-disclosure-color" name="<?php echo esc_attr( $name ); ?>[icon_bg_color]" value="<?php echo esc_attr( $s['icon_bg_color'] ); ?>" data-default-color="#000000">
+						</p>
+						<p>
+							<label for="saito-ai-disclosure-icon-text"><?php esc_html_e( 'Texte', 'saito-ai-disclosure' ); ?></label><br>
+							<input type="text" id="saito-ai-disclosure-icon-text" class="saito-ai-disclosure-color" name="<?php echo esc_attr( $name ); ?>[icon_text_color]" value="<?php echo esc_attr( $s['icon_text_color'] ); ?>" data-default-color="#ffffff">
+						</p>
+						<p>
+							<label for="saito-ai-disclosure-icon-opacity"><?php esc_html_e( 'Opacité du fond', 'saito-ai-disclosure' ); ?></label><br>
+							<select id="saito-ai-disclosure-icon-opacity" name="<?php echo esc_attr( $name ); ?>[icon_bg_opacity]">
+								<option value="100" <?php selected( (int) $s['icon_bg_opacity'], 100 ); ?>>100 %</option>
+								<option value="50" <?php selected( (int) $s['icon_bg_opacity'], 50 ); ?>>50 %</option>
+							</select>
+						</p>
+						<?php
+						if ( 'custom' === $s['icon_variant'] || 'custom' === $s['image_variant'] ) :
+							?>
+							<p class="saito-ai-disclosure-sample"><?php echo saito_ai_disclosure_custom_icon_html( saito_ai_disclosure_normalize_mention( array( 'icon' => 'eu_ai_generated' ) ), 32, 'height:32px;width:auto', '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SVG construit à partir des formes du fichier embarqué et de couleurs validées. ?></p>
+						<?php endif; ?>
+						<p class="description"><?php esc_html_e( 'Utilisées quand « Couleurs personnalisées » est choisi ci-dessus. Les variantes officielles du code de bonnes pratiques sont noire et blanche (pleines ou à 50 %) : les signataires du code devraient s\'y tenir.', 'saito-ai-disclosure' ); ?></p>
+					</td>
+				</tr>
 				<tr>
 					<th scope="row"><label for="saito-ai-disclosure-color"><?php esc_html_e( 'Couleur du texte', 'saito-ai-disclosure' ); ?></label></th>
 					<td><input type="text" id="saito-ai-disclosure-color" class="saito-ai-disclosure-color" name="<?php echo esc_attr( $name ); ?>[color]" value="<?php echo esc_attr( $s['color'] ); ?>" data-default-color="#767676"></td>

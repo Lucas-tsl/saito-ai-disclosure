@@ -67,8 +67,11 @@ function saito_ai_disclosure_icon_html( $mention, $context, $alt ) {
 			)
 		);
 	}
-	$variant = saito_ai_disclosure_setting( 'image' === $context ? 'image_variant' : 'icon_variant' );
-	$file    = saito_ai_disclosure_eu_icon_file( $mention['icon'], (string) $variant );
+	$variant = (string) saito_ai_disclosure_setting( 'image' === $context ? 'image_variant' : 'icon_variant' );
+	if ( 'custom' === $variant ) {
+		return saito_ai_disclosure_custom_icon_html( $mention, $height, $style, $alt );
+	}
+	$file = saito_ai_disclosure_eu_icon_file( $mention['icon'], $variant );
 	if ( '' === $file ) {
 		return '';
 	}
@@ -80,6 +83,48 @@ function saito_ai_disclosure_icon_html( $mention, $context, $alt ) {
 		(int) round( $height * $icons[ $mention['icon'] ]['ratio'] ),
 		$height,
 		esc_attr( $style )
+	);
+}
+
+/**
+ * Icône de l'UE aux couleurs personnalisées : SVG dessiné dans la page à
+ * partir des formes officielles (voir saito_ai_disclosure_recolor_eu_svg()).
+ *
+ * @param array  $mention Mention.
+ * @param int    $height  Hauteur (px).
+ * @param string $style   Style de taille.
+ * @param string $alt     Texte alternatif ('' = décorative).
+ * @return string
+ */
+function saito_ai_disclosure_custom_icon_html( $mention, $height, $style, $alt ) {
+	static $sources = array();
+	$file = saito_ai_disclosure_eu_icon_file( $mention['icon'], 'black' );
+	if ( '' === $file ) {
+		return '';
+	}
+	if ( ! isset( $sources[ $file ] ) ) {
+		$path             = SAITO_AI_DISCLOSURE_DIR . 'assets/icons/eu/' . $file;
+		$sources[ $file ] = is_readable( $path ) ? (string) file_get_contents( $path ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- fichier local du plugin.
+	}
+	$svg = saito_ai_disclosure_recolor_eu_svg(
+		$sources[ $file ],
+		(string) saito_ai_disclosure_setting( 'icon_bg_color' ),
+		(string) saito_ai_disclosure_setting( 'icon_text_color' ),
+		(int) saito_ai_disclosure_setting( 'icon_bg_opacity' )
+	);
+	if ( ! $svg ) {
+		return '';
+	}
+	$icons = saito_ai_disclosure_eu_icons();
+	$a11y  = '' === $alt ? 'aria-hidden="true"' : 'role="img" aria-label="' . esc_attr( $alt ) . '"';
+	return sprintf(
+		'<svg class="saito-ai-disclosure-icon" xmlns="http://www.w3.org/2000/svg" viewBox="%1$s" width="%2$d" height="%3$d" style="%4$s" focusable="false" %5$s>%6$s</svg>',
+		esc_attr( $svg['viewbox'] ),
+		(int) round( $height * $icons[ $mention['icon'] ]['ratio'] ),
+		(int) $height,
+		esc_attr( $style ),
+		$a11y,
+		$svg['paths']
 	);
 }
 

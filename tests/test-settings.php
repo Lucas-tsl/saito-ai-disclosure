@@ -74,6 +74,21 @@ saito_ai_disclosure_assert( 'hauteur : valeur par défaut', 24, saito_ai_disclos
 $sized = saito_ai_disclosure_sanitize_mentions( array( array( 'key' => 'g', 'text' => 'G', 'display' => 'both', 'icon' => 'eu_ai', 'size' => '40' ) ) );
 saito_ai_disclosure_assert( 'mention : hauteur propre gardée', 40, $sized[0]['size'] );
 
+// Couleurs personnalisées : formes officielles redessinées.
+foreach ( array( 'ai-black.svg' => 3, 'ai-generated-black.svg' => 12, 'ai-modified-black.svg' => 11 ) as $file => $count ) {
+	$svg = saito_ai_disclosure_recolor_eu_svg( file_get_contents( __DIR__ . '/../assets/icons/eu/' . $file ), '#123456', '#abcdef', 50 );
+	saito_ai_disclosure_assert( "couleurs : $file reconnu", true, is_array( $svg ) );
+	saito_ai_disclosure_assert( "couleurs : $file, $count formes", $count, substr_count( $svg['paths'], '<path ' ) );
+	saito_ai_disclosure_assert( "couleurs : $file, un seul fond", 1, substr_count( $svg['paths'], 'fill="#123456"' ) );
+	saito_ai_disclosure_assert( "couleurs : $file, fond à 50 %", 1, substr_count( $svg['paths'], 'fill-opacity="0.5"' ) );
+	saito_ai_disclosure_assert( "couleurs : $file, lettres", $count - 1, substr_count( $svg['paths'], 'fill="#abcdef"' ) );
+}
+$svg = saito_ai_disclosure_recolor_eu_svg( file_get_contents( __DIR__ . '/../assets/icons/eu/ai-black.svg' ), 'rouge', '"><script>', 100 );
+saito_ai_disclosure_assert( 'couleurs invalides : noir et blanc', array( 1, 2 ), array( substr_count( $svg['paths'], 'fill="#000000"' ), substr_count( $svg['paths'], 'fill="#ffffff"' ) ) );
+saito_ai_disclosure_assert( 'couleurs : opacité pleine par défaut', 0, substr_count( $svg['paths'], 'fill-opacity' ) );
+saito_ai_disclosure_assert( 'couleurs : SVG inattendu', null, saito_ai_disclosure_recolor_eu_svg( '<svg><script>alert(1)</script></svg>', '#000', '#fff' ) );
+saito_ai_disclosure_assert( 'choix : couleurs personnalisées proposées', true, array_key_exists( 'custom', saito_ai_disclosure_variant_choices() ) );
+
 $normalized = saito_ai_disclosure_normalize_mention( array( 'key' => 'x', 'text' => 'X' ) );
 saito_ai_disclosure_assert( 'normalisation : mode texte par défaut', 'text', $normalized['display'] );
 

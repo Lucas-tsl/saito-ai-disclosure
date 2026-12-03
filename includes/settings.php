@@ -75,6 +75,9 @@ function saito_ai_disclosure_default_settings() {
 		'image_icon_size' => 20, // Hauteur des icônes sur les images, en pixels.
 		'icon_variant'    => 'black', // Icônes de l'UE sous les contenus.
 		'image_variant'   => 'black', // Icônes de l'UE sur les images.
+		'icon_bg_color'   => '#000000', // Couleurs personnalisées des icônes de l'UE.
+		'icon_text_color' => '#ffffff',
+		'icon_bg_opacity' => 100, // 100 ou 50 (%).
 	);
 }
 
@@ -115,6 +118,61 @@ function saito_ai_disclosure_icon_variants() {
 		'white'    => __( 'Blanche', 'saito-ai-disclosure' ),
 		'black-50' => __( 'Noire, transparente à 50 %', 'saito-ai-disclosure' ),
 		'white-50' => __( 'Blanche, transparente à 50 %', 'saito-ai-disclosure' ),
+	);
+}
+
+/**
+ * Choix proposés pour l'affichage des icônes de l'UE : les 4 variantes
+ * officielles, ou des couleurs personnalisées.
+ *
+ * @return array<string,string> Choix => libellé.
+ */
+function saito_ai_disclosure_variant_choices() {
+	return saito_ai_disclosure_icon_variants() + array( 'custom' => __( 'Couleurs personnalisées', 'saito-ai-disclosure' ) );
+}
+
+/**
+ * Icône de l'UE redessinée avec d'autres couleurs, à partir des formes du
+ * SVG officiel (variante noire) : la forme « cls-1 » est le fond (pastille),
+ * les formes « cls-2 » sont les lettres. Sans WordPress : testée par
+ * tests/test-settings.php sur les fichiers embarqués.
+ *
+ * @param string $svg     Contenu du SVG officiel.
+ * @param string $bg      Couleur du fond (#rrggbb).
+ * @param string $text    Couleur du texte (#rrggbb).
+ * @param int    $opacity Opacité du fond (100 ou 50).
+ * @return array{viewbox:string,paths:string}|null Null si le SVG n'a pas la structure attendue.
+ */
+function saito_ai_disclosure_recolor_eu_svg( $svg, $bg, $text, $opacity = 100 ) {
+	if ( ! preg_match( '/viewBox="([0-9. ]+)"/', (string) $svg, $box ) ) {
+		return null;
+	}
+	if ( ! preg_match_all( '/<path class="cls-([12])" d="([^"]+)"/', (string) $svg, $found, PREG_SET_ORDER ) ) {
+		return null;
+	}
+	$hex  = '/^#([0-9a-fA-F]{3}){1,2}$/';
+	$bg   = preg_match( $hex, (string) $bg ) ? $bg : '#000000';
+	$text = preg_match( $hex, (string) $text ) ? $text : '#ffffff';
+
+	$paths   = '';
+	$has_bg  = false;
+	$has_txt = false;
+	foreach ( $found as $path ) {
+		$d = preg_replace( '/[^0-9a-zA-Z.,\- ]/', '', $path[2] );
+		if ( '1' === $path[1] ) {
+			$has_bg = true;
+			$paths .= '<path d="' . $d . '" fill="' . $bg . '" fill-rule="evenodd"' . ( 50 === (int) $opacity ? ' fill-opacity="0.5"' : '' ) . '/>';
+		} else {
+			$has_txt = true;
+			$paths  .= '<path d="' . $d . '" fill="' . $text . '"/>';
+		}
+	}
+	if ( ! $has_bg || ! $has_txt ) {
+		return null;
+	}
+	return array(
+		'viewbox' => $box[1],
+		'paths'   => $paths,
 	);
 }
 
@@ -311,8 +369,13 @@ function saito_ai_disclosure_sanitize_settings( $input ) {
 	);
 	foreach ( array( 'icon_variant', 'image_variant' ) as $field ) {
 		$variant       = isset( $input[ $field ] ) ? (string) $input[ $field ] : 'black';
-		$out[ $field ] = array_key_exists( $variant, saito_ai_disclosure_icon_variants() ) ? $variant : 'black';
+		$out[ $field ] = array_key_exists( $variant, saito_ai_disclosure_variant_choices() ) ? $variant : 'black';
 	}
+	$bg                     = isset( $input['icon_bg_color'] ) ? sanitize_hex_color( (string) $input['icon_bg_color'] ) : '';
+	$text                   = isset( $input['icon_text_color'] ) ? sanitize_hex_color( (string) $input['icon_text_color'] ) : '';
+	$out['icon_bg_color']   = $bg ? $bg : '#000000';
+	$out['icon_text_color'] = $text ? $text : '#ffffff';
+	$out['icon_bg_opacity'] = isset( $input['icon_bg_opacity'] ) && 50 === (int) $input['icon_bg_opacity'] ? 50 : 100;
 
 	saito_ai_disclosure_register_wpml_strings( $out['mentions'] );
 	return $out;
