@@ -87,3 +87,18 @@ jobs:
           files: build/saito-ai-disclosure-*.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  plugin-check:
+    name: Plugin Check (outil officiel WordPress.org)
+    needs: [php, js-css]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assembler le plugin tel qu'il sera publié
+        run: ./scripts/build-wporg-release.sh --skip-plugin-check
+
+      - name: Plugin Check
+        uses: wordpress/plugin-check-action@v1
+        with:
+          build-dir: './build/saito-ai-disclosure'
