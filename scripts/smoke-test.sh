@@ -51,7 +51,8 @@ WP post meta update "$POST" _saito_ai_disclosure_mention ai_generated
 # Article sans mention.
 PLAIN=$(WP post create --post_title="Article sans IA" --post_status=publish --post_content="Rien à signaler." --porcelain | ID)
 
-HTML=$(curl -fsS "$URL/?p=$POST")
+HTML=$(curl -fsSL "$URL/?p=$POST")
+check "page de l'article servie" "Texte de test." "$HTML"
 check "mention sous l'article" 'class="saito-ai-disclosure-mention saito-ai-disclosure-mention--both"' "$HTML"
 check "texte de la mention" "Contenu généré par intelligence artificielle." "$HTML"
 check "icône UE AI GENERATED (variante noire)" "assets/icons/eu/ai-generated-black.svg" "$HTML"
@@ -60,7 +61,8 @@ check "conteneur de l'image marqué" 'saito-ai-disclosure-has-label' "$HTML"
 check "feuille de style chargée" "saito-ai-disclosure/assets/css/frontend.css" "$HTML"
 check "variables CSS réglées" "--saito-ai-disclosure-icon-size:24px" "$HTML"
 
-HTML=$(curl -fsS "$URL/?p=$PLAIN")
+HTML=$(curl -fsSL "$URL/?p=$PLAIN")
+check "page sans mention servie" "Rien à signaler." "$HTML"
 check_absent "pas de mention sans choix" 'class="saito-ai-disclosure-mention' "$HTML"
 check_absent "pas de feuille de style inutile" "saito-ai-disclosure/assets/css/frontend.css" "$HTML"
 
@@ -70,12 +72,12 @@ $s = get_option( "saito_ai_disclosure_settings", saito_ai_disclosure_default_set
 foreach ( $s["mentions"] as &$m ) { if ( "ai_generated" === $m["key"] ) { $m["display"] = "icon"; } }
 update_option( "saito_ai_disclosure_settings", $s );
 '
-HTML=$(curl -fsS "$URL/?p=$POST")
+HTML=$(curl -fsSL "$URL/?p=$POST")
 check "icône seule : texte alternatif" 'alt="Contenu généré par intelligence artificielle."' "$HTML"
 
 # Shortcode avec une mention précise.
 SC=$(WP post create --post_type=page --post_title="Shortcode" --post_status=publish --post_content='[saito_ai_disclosure mention="ai_edited"]' --porcelain | ID)
-HTML=$(curl -fsS "$URL/?page_id=$SC")
+HTML=$(curl -fsSL "$URL/?page_id=$SC")
 check "shortcode mention=\"ai_edited\"" "assets/icons/eu/ai-modified-black.svg" "$HTML"
 
 # Page d'administration (rendu sans erreur PHP).
