@@ -5,6 +5,7 @@ Plugin WordPress de la famille Saito : signale aux visiteurs les textes et image
 - **Texte, icône ou les deux** : icônes officielles de l'UE « AI », « AI GENERATED », « AI MODIFIED » (Commission européenne, 4 variantes, embarquées dans `assets/icons/eu/`) ou image de la médiathèque. En mode icône seule, le texte de la mention est le texte alternatif.
 - **Mentions réglables** : « Contenu généré par IA », « Rédigé avec l'aide de l'IA », « Image générée par IA », « Visuel modifié par IA »… (Saito → Mentions IA).
 - **Par contenu** : boîte « Mention IA » sur les articles, pages, produits (et tout type de contenu public). Mention affichée sous ou au-dessus du contenu, sous la description courte des produits WooCommerce.
+- **Panneau Navi** : avec Saito FAQ actif, la mention d'un produit se choisit dans l'onglet « Mention IA » du panneau Navi de la fiche produit (filtre `saito_panel_tabs`), à côté de FAQ et Stories ; sans Saito FAQ, boîte latérale.
 - **Par image** : champ « Mention IA » dans la médiathèque, étiquette sur l'image (blocs Image et Image mise en avant, galerie produit).
 - **Shortcode** `[saito_ai_disclosure]` (`id="123"`, `mention="ai_generated"`).
 - **Colonne « Mention IA »** dans les listes de contenus.

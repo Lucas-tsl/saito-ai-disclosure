@@ -1,7 +1,8 @@
 <?php
 /**
  * Mention choisie par contenu : méta _saito_ai_disclosure_mention sur les articles,
- * pages, produits (boîte latérale) et images (champ de la médiathèque).
+ * pages, produits (boîte latérale, ou onglet du panneau Navi des fiches
+ * produit) et images (champ de la médiathèque).
  *
  * @package SaitoAIDisclosure
  */
@@ -11,6 +12,7 @@ defined( 'ABSPATH' ) || exit;
 add_action( 'init', 'saito_ai_disclosure_register_meta', 20 ); // Après les types de contenus des autres plugins.
 add_action( 'add_meta_boxes', 'saito_ai_disclosure_add_meta_box' );
 add_action( 'save_post', 'saito_ai_disclosure_save_post', 10, 2 );
+add_filter( 'saito_panel_tabs', 'saito_ai_disclosure_register_panel_tab' );
 add_filter( 'attachment_fields_to_edit', 'saito_ai_disclosure_attachment_field', 10, 2 );
 add_filter( 'attachment_fields_to_save', 'saito_ai_disclosure_attachment_save', 10, 2 );
 
@@ -92,20 +94,60 @@ function saito_ai_disclosure_select_html( $name, $id, $selected ) {
 }
 
 /**
- * Boîte latérale « Mention IA ».
+ * Le panneau « Navi » des fiches produit est disponible : créé par Saito
+ * FAQ (includes/saito-panel.php), qui y regroupe FAQ, Stories (Saito Navi)
+ * et les autres fonctionnalités de la gamme sous forme d'onglets, via le
+ * filtre saito_panel_tabs. Saito FAQ peut exclure les produits de sa
+ * couverture : son panneau n'existe alors pas sur la fiche produit.
+ *
+ * @return bool
  */
-function saito_ai_disclosure_add_meta_box() {
-	add_meta_box( 'saito-ai-disclosure-box', __( 'Mention IA', 'saito-ai-disclosure' ), 'saito_ai_disclosure_render_meta_box', saito_ai_disclosure_post_types(), 'side' );
+function saito_ai_disclosure_uses_navi_panel() {
+	if ( ! function_exists( 'saito_panel_get_tabs' ) ) {
+		return false;
+	}
+	$faq_post_types = function_exists( 'saito_faq_post_types' ) ? saito_faq_post_types() : null;
+	return ! is_array( $faq_post_types ) || in_array( 'product', $faq_post_types, true );
 }
 
 /**
- * Contenu de la boîte latérale.
+ * Onglet « Mention IA » du panneau Navi des fiches produit.
+ *
+ * @param array $tabs Onglets (label, callback).
+ * @return array
+ */
+function saito_ai_disclosure_register_panel_tab( $tabs ) {
+	if ( in_array( 'product', saito_ai_disclosure_post_types(), true ) ) {
+		$tabs['ai_disclosure'] = array(
+			'label'    => __( 'Mention IA', 'saito-ai-disclosure' ),
+			'callback' => 'saito_ai_disclosure_render_meta_box',
+		);
+	}
+	return $tabs;
+}
+
+/**
+ * Boîte latérale « Mention IA » (pas sur les produits si le panneau Navi
+ * les accueille déjà).
+ */
+function saito_ai_disclosure_add_meta_box() {
+	$post_types = saito_ai_disclosure_post_types();
+	if ( saito_ai_disclosure_uses_navi_panel() ) {
+		$post_types = array_values( array_diff( $post_types, array( 'product' ) ) );
+	}
+	if ( $post_types ) {
+		add_meta_box( 'saito-ai-disclosure-box', __( 'Mention IA', 'saito-ai-disclosure' ), 'saito_ai_disclosure_render_meta_box', $post_types, 'side' );
+	}
+}
+
+/**
+ * Contenu de la boîte latérale ou de l'onglet du panneau Navi.
  *
  * @param WP_Post $post Contenu.
  */
 function saito_ai_disclosure_render_meta_box( $post ) {
 	wp_nonce_field( 'saito_ai_disclosure_save', 'saito_ai_disclosure_nonce' );
-	echo '<p><label for="saito-ai-disclosure-mention" class="screen-reader-text">' . esc_html__( 'Mention IA', 'saito-ai-disclosure' ) . '</label>';
+	echo '<p><label for="saito-ai-disclosure-mention">' . esc_html__( 'Mention affichée aux visiteurs', 'saito-ai-disclosure' ) . '</label></p><p>';
 	echo saito_ai_disclosure_select_html( 'saito_ai_disclosure_mention', 'saito-ai-disclosure-mention', saito_ai_disclosure_get_post_mention_key( $post->ID ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- échappé dans saito_ai_disclosure_select_html().
 	echo '</p><p class="description">' . esc_html__( 'Signale aux visiteurs un contenu généré ou modifié par IA. Pour une image, choisissez sa mention dans la médiathèque.', 'saito-ai-disclosure' ) . '</p>';
 }

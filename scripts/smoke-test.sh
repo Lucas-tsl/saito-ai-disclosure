@@ -85,6 +85,25 @@ ADMIN=$(WP eval 'require_once ABSPATH . "wp-admin/includes/admin.php"; require_o
 check "page d'administration" "saito-ai-disclosure-row-template" "$ADMIN"
 check_absent "aucune erreur PHP dans l'administration" "Fatal error\|Warning:\|Notice:" "$ADMIN"
 
+# Fiche produit : onglet « Mention IA » dans le panneau Navi de Saito FAQ,
+# plus de boîte latérale ; les articles gardent la boîte latérale.
+PRODUCT=$(WP post create --post_type=product --post_title="Produit IA" --post_status=publish --porcelain | ID)
+BOXES=$(WP eval '
+require_once ABSPATH . "wp-admin/includes/admin.php";
+global $wp_meta_boxes;
+foreach ( array( "product" => '"$PRODUCT"', "post" => '"$POST"' ) as $type => $id ) {
+	$wp_meta_boxes = array();
+	set_current_screen( $type );
+	do_action( "add_meta_boxes", $type, get_post( $id ) );
+	echo $type, ":", isset( $wp_meta_boxes[ $type ]["side"]["default"]["saito-ai-disclosure-box"] ) ? "box" : "nobox", " ";
+}
+echo "tabs:", implode( ",", array_keys( saito_panel_get_tabs() ) );
+')
+echo "$BOXES"
+check "onglet Mention IA dans le panneau Navi" "tabs:.*ai_disclosure" "$BOXES"
+check "pas de boîte latérale sur le produit" "product:nobox" "$BOXES"
+check "boîte latérale sur les articles" "post:box" "$BOXES"
+
 if [ "$FAIL" -ne 0 ]; then
 	echo "Des vérifications ont échoué."
 	exit 1

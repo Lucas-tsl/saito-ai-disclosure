@@ -110,7 +110,7 @@ jobs:
           build-dir: './build/saito-ai-disclosure'
 
   smoke-test:
-    name: Test sur un vrai WordPress (thème en blocs)
+    name: Test sur un vrai WordPress (thème en blocs, WooCommerce, Saito FAQ)
     needs: [php, js-css]
     runs-on: ubuntu-latest
     steps:
@@ -125,7 +125,7 @@ jobs:
 
       - name: Démarrer WordPress (wp-env)
         run: |
-          echo '{ "core": null, "testsEnvironment": false, "plugins": [ "./build/saito-ai-disclosure" ] }' > .wp-env.json
+          echo '{ "core": null, "testsEnvironment": false, "plugins": [ "./build/saito-ai-disclosure", "https://downloads.wordpress.org/plugin/woocommerce.zip", "https://downloads.wordpress.org/plugin/saito-faq.zip" ] }' > .wp-env.json
           npx -y @wordpress/env@latest start
 
       - name: Scénario et vérifications
