@@ -56,6 +56,8 @@ check "page de l'article servie" "Texte de test." "$HTML"
 check "mention sous l'article" 'class="saito-ai-disclosure-mention saito-ai-disclosure-mention--both"' "$HTML"
 check "texte de la mention" "Contenu généré par intelligence artificielle." "$HTML"
 check "icône UE AI GENERATED (variante noire)" "assets/icons/eu/ai-generated-black.svg" "$HTML"
+check "taille écrite sur l'icône (24 px, proportions UE)" 'width="76" height="24" style="height:24px;width:auto"' "$HTML"
+check "taille écrite sur l'icône de l'image (20 px)" 'height="20" style="height:20px;width:auto"' "$HTML"
 check "étiquette sur l'image" 'saito-ai-disclosure-image-label' "$HTML"
 check "conteneur de l'image marqué" 'saito-ai-disclosure-has-label' "$HTML"
 check "feuille de style chargée" "saito-ai-disclosure/assets/css/frontend.css" "$HTML"
@@ -74,8 +76,7 @@ update_option( "saito_ai_disclosure_settings", $s );
 '
 HTML=$(curl -fsSL "$URL/?p=$POST")
 check "icône seule : texte alternatif" 'alt="Contenu généré par intelligence artificielle."' "$HTML"
-check "hauteur propre à la mention" 'style="--saito-ai-disclosure-icon-size:48px"' "$HTML"
-check "hauteur des icônes sur les images" "--saito-ai-disclosure-image-icon-size:20px" "$HTML"
+check "hauteur propre à la mention (48 px)" 'width="152" height="48" style="height:48px;width:auto"' "$HTML"
 
 # Shortcode avec une mention précise.
 SC=$(WP post create --post_type=page --post_title="Shortcode" --post_status=publish --post_content='[saito_ai_disclosure mention="ai_edited"]' --porcelain | ID)

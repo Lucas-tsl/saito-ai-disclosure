@@ -4,7 +4,7 @@ Tags: ai, artificial intelligence, disclosure, transparency, ai act
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.2
+Stable tag: 0.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -67,6 +67,9 @@ No. Everything runs on your site, and the EU icons are included in the plugin (n
 2. Settings: notices and display options.
 
 == Changelog ==
+
+= 0.1.3 =
+* Fix: icon size is written on the icon itself (width, height, style), so icons keep the height set in the settings even when the plugin stylesheet is delayed or removed by a cache or CSS optimization plugin. Prevents layout shift.
 
 = 0.1.2 =
 * Icon heights: separate height for icons on images, optional height per notice, preview at real size in the settings.

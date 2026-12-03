@@ -82,21 +82,24 @@ function saito_ai_disclosure_default_settings() {
  * Icônes de l'UE pour signaler un contenu généré par IA (Commission
  * européenne, libres d'utilisation : voir assets/icons/eu/LICENSE.txt).
  *
- * @return array<string,array{label:string,file:string}>
+ * @return array<string,array{label:string,file:string,ratio:float}>
  */
 function saito_ai_disclosure_eu_icons() {
 	return array(
 		'eu_ai'           => array(
 			'label' => __( 'Icône UE « AI »', 'saito-ai-disclosure' ),
 			'file'  => 'ai',
+			'ratio' => 1.0, // Largeur / hauteur (viewBox 566.93 × 566.93).
 		),
 		'eu_ai_generated' => array(
 			'label' => __( 'Icône UE « AI GENERATED »', 'saito-ai-disclosure' ),
 			'file'  => 'ai-generated',
+			'ratio' => 3.157, // viewBox 1789.84 × 566.93.
 		),
 		'eu_ai_modified'  => array(
 			'label' => __( 'Icône UE « AI MODIFIED »', 'saito-ai-disclosure' ),
 			'file'  => 'ai-modified',
+			'ratio' => 3.0, // viewBox 1700.79 × 566.93.
 		),
 	);
 }
@@ -129,6 +132,21 @@ function saito_ai_disclosure_eu_icon_file( $icon, $variant ) {
 		return '';
 	}
 	return $icons[ $icon ]['file'] . '-' . $variant . '.svg';
+}
+
+/**
+ * Hauteur d'icône d'une mention : la sienne, sinon la hauteur générale
+ * (sous les contenus ou sur les images).
+ *
+ * @param array  $mention Mention.
+ * @param string $context 'content' ou 'image'.
+ * @return int Pixels.
+ */
+function saito_ai_disclosure_icon_height( $mention, $context ) {
+	if ( ! empty( $mention['size'] ) && (int) $mention['size'] > 0 ) {
+		return (int) $mention['size'];
+	}
+	return (int) saito_ai_disclosure_setting( 'image' === $context ? 'image_icon_size' : 'icon_size' );
 }
 
 /**

@@ -43,6 +43,13 @@ function saito_ai_disclosure_enqueue_assets() {
  * @return string
  */
 function saito_ai_disclosure_icon_html( $mention, $context, $alt ) {
+	// Taille écrite sur l'icône elle-même : correcte même si la feuille de
+	// style est retardée ou retirée par un cache / une optimisation CSS
+	// (les SVG de l'UE n'ont pas de dimensions propres et prendraient toute
+	// la largeur).
+	$height = saito_ai_disclosure_icon_height( $mention, $context );
+	$style  = sprintf( 'height:%dpx;width:auto', $height );
+
 	if ( 'custom' === $mention['icon'] ) {
 		if ( ! $mention['icon_id'] ) {
 			return '';
@@ -54,6 +61,7 @@ function saito_ai_disclosure_icon_html( $mention, $context, $alt ) {
 			array(
 				'class'    => 'saito-ai-disclosure-icon',
 				'alt'      => $alt,
+				'style'    => $style,
 				'loading'  => 'lazy',
 				'decoding' => 'async',
 			)
@@ -64,10 +72,14 @@ function saito_ai_disclosure_icon_html( $mention, $context, $alt ) {
 	if ( '' === $file ) {
 		return '';
 	}
+	$icons = saito_ai_disclosure_eu_icons();
 	return sprintf(
-		'<img class="saito-ai-disclosure-icon" src="%1$s" alt="%2$s" decoding="async">',
+		'<img class="saito-ai-disclosure-icon" src="%1$s" alt="%2$s" width="%3$d" height="%4$d" style="%5$s" decoding="async">',
 		esc_url( SAITO_AI_DISCLOSURE_URL . 'assets/icons/eu/' . $file ),
-		esc_attr( $alt )
+		esc_attr( $alt ),
+		(int) round( $height * $icons[ $mention['icon'] ]['ratio'] ),
+		$height,
+		esc_attr( $style )
 	);
 }
 
@@ -100,20 +112,13 @@ function saito_ai_disclosure_mention_html( $mention, $context = 'content' ) {
 
 	$tag  = 'image' === $context ? 'span' : 'p';
 	$base = 'image' === $context ? 'saito-ai-disclosure-image-label' : 'saito-ai-disclosure-mention';
-	// Hauteur propre à la mention : remplace la hauteur générale (contenus et images).
-	$style = '';
-	if ( 'text' !== $display && (int) $mention['size'] > 0 ) {
-		$var   = 'image' === $context ? '--saito-ai-disclosure-image-icon-size' : '--saito-ai-disclosure-icon-size';
-		$style = sprintf( ' style="%s:%dpx"', $var, (int) $mention['size'] );
-	}
 	$html = sprintf(
-		'<%1$s class="%2$s %2$s--%3$s" data-saito-ai-disclosure="%4$s"%6$s>%5$s</%1$s>',
+		'<%1$s class="%2$s %2$s--%3$s" data-saito-ai-disclosure="%4$s">%5$s</%1$s>',
 		$tag,
 		esc_attr( $base ),
 		esc_attr( $display ),
 		esc_attr( $mention['key'] ),
-		$inner,
-		$style
+		$inner
 	);
 
 	/**
