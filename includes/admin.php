@@ -168,7 +168,11 @@ function saito_ai_disclosure_render_display_fields( $prefix, $mention ) {
 		<input type="hidden" class="saito-ai-disclosure-icon-id" name="<?php echo esc_attr( $prefix ); ?>[icon_id]" value="<?php echo esc_attr( $mention['icon_id'] ? $mention['icon_id'] : '' ); ?>">
 		<button type="button" class="button button-small saito-ai-disclosure-media-choose"><?php esc_html_e( 'Choisir une image', 'saito-ai-disclosure' ); ?></button>
 	</span>
-	<img class="saito-ai-disclosure-preview" src="<?php echo esc_url( $preview ); ?>" alt=""<?php echo '' === $preview ? ' hidden' : ''; ?>>
+	<label class="saito-ai-disclosure-size">
+		<?php esc_html_e( 'Hauteur', 'saito-ai-disclosure' ); ?>
+		<input type="number" min="12" max="120" class="small-text saito-ai-disclosure-size-input" name="<?php echo esc_attr( $prefix ); ?>[size]" value="<?php echo esc_attr( $mention['size'] ? $mention['size'] : '' ); ?>" placeholder="<?php echo esc_attr( (string) saito_ai_disclosure_setting( 'icon_size' ) ); ?>"> px
+	</label>
+	<img class="saito-ai-disclosure-preview" src="<?php echo esc_url( $preview ); ?>" alt="" style="height:<?php echo (int) ( $mention['size'] ? $mention['size'] : saito_ai_disclosure_setting( 'icon_size' ) ); ?>px"<?php echo '' === $preview ? ' hidden' : ''; ?>>
 	<?php
 }
 
@@ -253,8 +257,15 @@ function saito_ai_disclosure_render_admin_page() {
 					<td><input type="number" id="saito-ai-disclosure-font-size" min="9" max="24" class="small-text" name="<?php echo esc_attr( $name ); ?>[font_size]" value="<?php echo esc_attr( $s['font_size'] ); ?>"> px</td>
 				</tr>
 				<tr>
-					<th scope="row"><label for="saito-ai-disclosure-icon-size"><?php esc_html_e( 'Hauteur des icônes', 'saito-ai-disclosure' ); ?></label></th>
-					<td><input type="number" id="saito-ai-disclosure-icon-size" min="12" max="96" class="small-text" name="<?php echo esc_attr( $name ); ?>[icon_size]" value="<?php echo esc_attr( $s['icon_size'] ); ?>"> px</td>
+					<th scope="row"><label for="saito-ai-disclosure-icon-size"><?php esc_html_e( 'Hauteur des icônes sous les contenus', 'saito-ai-disclosure' ); ?></label></th>
+					<td>
+						<input type="number" id="saito-ai-disclosure-icon-size" min="12" max="120" class="small-text" name="<?php echo esc_attr( $name ); ?>[icon_size]" value="<?php echo esc_attr( $s['icon_size'] ); ?>"> px
+						<p class="description"><?php esc_html_e( 'Hauteur générale. Une mention peut avoir sa propre hauteur (colonne Affichage).', 'saito-ai-disclosure' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="saito-ai-disclosure-image-icon-size"><?php esc_html_e( 'Hauteur des icônes sur les images', 'saito-ai-disclosure' ); ?></label></th>
+					<td><input type="number" id="saito-ai-disclosure-image-icon-size" min="12" max="120" class="small-text" name="<?php echo esc_attr( $name ); ?>[image_icon_size]" value="<?php echo esc_attr( $s['image_icon_size'] ); ?>"> px</td>
 				</tr>
 				<?php
 				$variant_rows = array(

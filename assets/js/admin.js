@@ -74,6 +74,18 @@
 				}
 			});
 
+			table.addEventListener("input", function (event) {
+				if (!event.target.classList.contains("saito-ai-disclosure-size-input")) {
+					return;
+				}
+				var cell = event.target.closest(".saito-ai-disclosure-display-cell");
+				var preview = cell.querySelector(".saito-ai-disclosure-preview");
+				var size = parseInt(event.target.value || event.target.placeholder, 10);
+				if (preview && size >= 12 && size <= 120) {
+					preview.style.height = size + "px";
+				}
+			});
+
 			table.addEventListener("change", function (event) {
 				if (event.target.classList.contains("saito-ai-disclosure-icon-select")) {
 					onIconChange(event.target);

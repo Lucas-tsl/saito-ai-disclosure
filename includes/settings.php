@@ -26,6 +26,7 @@ function saito_ai_disclosure_default_mentions() {
 			'display' => 'both',
 			'icon'    => 'eu_ai_generated',
 			'icon_id' => 0,
+			'size'    => 0,
 		),
 		array(
 			'key'     => 'ai_assisted',
@@ -34,6 +35,7 @@ function saito_ai_disclosure_default_mentions() {
 			'display' => 'both',
 			'icon'    => 'eu_ai',
 			'icon_id' => 0,
+			'size'    => 0,
 		),
 		array(
 			'key'     => 'ai_image',
@@ -42,6 +44,7 @@ function saito_ai_disclosure_default_mentions() {
 			'display' => 'both',
 			'icon'    => 'eu_ai_generated',
 			'icon_id' => 0,
+			'size'    => 0,
 		),
 		array(
 			'key'     => 'ai_edited',
@@ -50,6 +53,7 @@ function saito_ai_disclosure_default_mentions() {
 			'display' => 'both',
 			'icon'    => 'eu_ai_modified',
 			'icon_id' => 0,
+			'size'    => 0,
 		),
 	);
 }
@@ -61,15 +65,16 @@ function saito_ai_disclosure_default_mentions() {
  */
 function saito_ai_disclosure_default_settings() {
 	return array(
-		'mentions'      => saito_ai_disclosure_default_mentions(),
-		'post_types'    => array( 'post', 'page', 'product' ),
-		'position'      => 'after', // 'before', 'after' ou 'manual' (shortcode seulement).
-		'image_labels'  => 1,
-		'font_size'     => 12,
-		'color'         => '#767676',
-		'icon_size'     => 24, // Hauteur des icônes, en pixels.
-		'icon_variant'  => 'black', // Icônes de l'UE sous les contenus.
-		'image_variant' => 'black', // Icônes de l'UE sur les images.
+		'mentions'        => saito_ai_disclosure_default_mentions(),
+		'post_types'      => array( 'post', 'page', 'product' ),
+		'position'        => 'after', // 'before', 'after' ou 'manual' (shortcode seulement).
+		'image_labels'    => 1,
+		'font_size'       => 12,
+		'color'           => '#767676',
+		'icon_size'       => 24, // Hauteur des icônes sous les contenus, en pixels.
+		'image_icon_size' => 20, // Hauteur des icônes sur les images, en pixels.
+		'icon_variant'    => 'black', // Icônes de l'UE sous les contenus.
+		'image_variant'   => 'black', // Icônes de l'UE sur les images.
 	);
 }
 
@@ -141,6 +146,7 @@ function saito_ai_disclosure_normalize_mention( $mention ) {
 			'display' => 'text',
 			'icon'    => '',
 			'icon_id' => 0,
+			'size'    => 0, // Hauteur propre à la mention (0 = hauteur générale).
 		),
 		(array) $mention
 	);
@@ -224,6 +230,7 @@ function saito_ai_disclosure_sanitize_mentions( $rows ) {
 		if ( '' === $icon || ( 'custom' === $icon && ! $icon_id ) ) {
 			$display = 'text';
 		}
+		$size = isset( $row['size'] ) ? saito_ai_disclosure_sanitize_icon_size( $row['size'], 0 ) : 0;
 
 		$out[] = array(
 			'key'     => $key,
@@ -232,9 +239,22 @@ function saito_ai_disclosure_sanitize_mentions( $rows ) {
 			'display' => $display,
 			'icon'    => $icon,
 			'icon_id' => $icon_id,
+			'size'    => $size,
 		);
 	}
 	return $out;
+}
+
+/**
+ * Hauteur d'icône : entre 12 et 120 px, ou la valeur par défaut si vide.
+ *
+ * @param mixed $value   Valeur envoyée.
+ * @param int   $default Valeur si vide ou nulle (0 = hauteur générale).
+ * @return int
+ */
+function saito_ai_disclosure_sanitize_icon_size( $value, $default ) {
+	$value = (int) $value;
+	return $value > 0 ? min( 120, max( 12, $value ) ) : (int) $default;
 }
 
 /**
@@ -262,13 +282,14 @@ function saito_ai_disclosure_sanitize_settings( $input ) {
 	$color    = isset( $input['color'] ) ? sanitize_hex_color( (string) $input['color'] ) : '';
 
 	$out = array(
-		'mentions'     => saito_ai_disclosure_sanitize_mentions( isset( $input['mentions'] ) ? $input['mentions'] : array() ),
-		'post_types'   => array_values( array_filter( array_map( 'sanitize_key', isset( $input['post_types'] ) ? (array) $input['post_types'] : array() ) ) ),
-		'position'     => in_array( $position, array( 'before', 'after', 'manual' ), true ) ? $position : 'after',
-		'image_labels' => empty( $input['image_labels'] ) ? 0 : 1,
-		'font_size'    => min( 24, max( 9, (int) ( isset( $input['font_size'] ) ? $input['font_size'] : 12 ) ) ),
-		'color'        => $color ? $color : '#767676',
-		'icon_size'    => min( 96, max( 12, (int) ( isset( $input['icon_size'] ) ? $input['icon_size'] : 24 ) ) ),
+		'mentions'        => saito_ai_disclosure_sanitize_mentions( isset( $input['mentions'] ) ? $input['mentions'] : array() ),
+		'post_types'      => array_values( array_filter( array_map( 'sanitize_key', isset( $input['post_types'] ) ? (array) $input['post_types'] : array() ) ) ),
+		'position'        => in_array( $position, array( 'before', 'after', 'manual' ), true ) ? $position : 'after',
+		'image_labels'    => empty( $input['image_labels'] ) ? 0 : 1,
+		'font_size'       => min( 24, max( 9, (int) ( isset( $input['font_size'] ) ? $input['font_size'] : 12 ) ) ),
+		'color'           => $color ? $color : '#767676',
+		'icon_size'       => saito_ai_disclosure_sanitize_icon_size( isset( $input['icon_size'] ) ? $input['icon_size'] : 0, 24 ),
+		'image_icon_size' => saito_ai_disclosure_sanitize_icon_size( isset( $input['image_icon_size'] ) ? $input['image_icon_size'] : 0, 20 ),
 	);
 	foreach ( array( 'icon_variant', 'image_variant' ) as $field ) {
 		$variant       = isset( $input[ $field ] ) ? (string) $input[ $field ] : 'black';

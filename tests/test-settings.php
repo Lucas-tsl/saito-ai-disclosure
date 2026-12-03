@@ -66,6 +66,14 @@ foreach ( array_keys( saito_ai_disclosure_eu_icons() ) as $icon ) {
 }
 saito_ai_disclosure_assert( 'fichiers : les 12 icônes existent', array(), $missing );
 
+// Hauteurs d'icône.
+saito_ai_disclosure_assert( 'hauteur : vide = générale', 0, saito_ai_disclosure_sanitize_icon_size( '', 0 ) );
+saito_ai_disclosure_assert( 'hauteur : bornée à 12', 12, saito_ai_disclosure_sanitize_icon_size( 3, 0 ) );
+saito_ai_disclosure_assert( 'hauteur : bornée à 120', 120, saito_ai_disclosure_sanitize_icon_size( 500, 24 ) );
+saito_ai_disclosure_assert( 'hauteur : valeur par défaut', 24, saito_ai_disclosure_sanitize_icon_size( 'abc', 24 ) );
+$sized = saito_ai_disclosure_sanitize_mentions( array( array( 'key' => 'g', 'text' => 'G', 'display' => 'both', 'icon' => 'eu_ai', 'size' => '40' ) ) );
+saito_ai_disclosure_assert( 'mention : hauteur propre gardée', 40, $sized[0]['size'] );
+
 $normalized = saito_ai_disclosure_normalize_mention( array( 'key' => 'x', 'text' => 'X' ) );
 saito_ai_disclosure_assert( 'normalisation : mode texte par défaut', 'text', $normalized['display'] );
 

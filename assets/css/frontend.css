@@ -45,6 +45,10 @@
 	pointer-events: none;
 }
 
+.saito-ai-disclosure-image-label .saito-ai-disclosure-icon {
+	height: var(--saito-ai-disclosure-image-icon-size, 20px);
+}
+
 /* Icône seule sur une image : pas de fond, l'icône a déjà le sien. */
 .saito-ai-disclosure-image-label--icon {
 	padding: 0;

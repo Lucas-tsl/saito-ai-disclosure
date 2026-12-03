@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 add_action( 'init', 'saito_ai_disclosure_register_meta', 20 ); // Après les types de contenus des autres plugins.
 add_action( 'add_meta_boxes', 'saito_ai_disclosure_add_meta_box' );
 add_action( 'save_post', 'saito_ai_disclosure_save_post', 10, 2 );
-add_filter( 'saito_panel_tabs', 'saito_ai_disclosure_register_panel_tab', 20 ); // Après FAQ et Stories.
+add_filter( 'saito_panel_tabs', 'saito_ai_disclosure_register_panel_tab', 5 ); // Premier onglet, avant FAQ et Stories.
 add_filter( 'attachment_fields_to_edit', 'saito_ai_disclosure_attachment_field', 10, 2 );
 add_filter( 'attachment_fields_to_save', 'saito_ai_disclosure_attachment_save', 10, 2 );
 

@@ -69,11 +69,13 @@ check_absent "pas de feuille de style inutile" "saito-ai-disclosure/assets/css/f
 # Icône seule : le texte devient le texte alternatif.
 WP eval '
 $s = get_option( "saito_ai_disclosure_settings", saito_ai_disclosure_default_settings() );
-foreach ( $s["mentions"] as &$m ) { if ( "ai_generated" === $m["key"] ) { $m["display"] = "icon"; } }
+foreach ( $s["mentions"] as &$m ) { if ( "ai_generated" === $m["key"] ) { $m["display"] = "icon"; $m["size"] = 48; } }
 update_option( "saito_ai_disclosure_settings", $s );
 '
 HTML=$(curl -fsSL "$URL/?p=$POST")
 check "icône seule : texte alternatif" 'alt="Contenu généré par intelligence artificielle."' "$HTML"
+check "hauteur propre à la mention" 'style="--saito-ai-disclosure-icon-size:48px"' "$HTML"
+check "hauteur des icônes sur les images" "--saito-ai-disclosure-image-icon-size:20px" "$HTML"
 
 # Shortcode avec une mention précise.
 SC=$(WP post create --post_type=page --post_title="Shortcode" --post_status=publish --post_content='[saito_ai_disclosure mention="ai_edited"]' --porcelain | ID)
@@ -100,7 +102,7 @@ foreach ( array( "product" => '"$PRODUCT"', "post" => '"$POST"' ) as $type => $i
 echo "tabs:", implode( ",", array_keys( saito_panel_get_tabs() ) );
 ')
 echo "$BOXES"
-check "onglet Mention IA dans le panneau Navi, après FAQ" "tabs:faq.*,ai_disclosure" "$BOXES"
+check "onglet Mention IA en premier dans le panneau Navi" "tabs:ai_disclosure,faq" "$BOXES"
 check "pas de boîte latérale sur le produit" "product:nobox" "$BOXES"
 check "boîte latérale sur les articles" "post:box" "$BOXES"
 

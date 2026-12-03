@@ -25,10 +25,11 @@ function saito_ai_disclosure_enqueue_assets() {
 	wp_add_inline_style(
 		'saito-ai-disclosure',
 		sprintf(
-			':root{--saito-ai-disclosure-size:%1$dpx;--saito-ai-disclosure-color:%2$s;--saito-ai-disclosure-icon-size:%3$dpx}',
+			':root{--saito-ai-disclosure-size:%1$dpx;--saito-ai-disclosure-color:%2$s;--saito-ai-disclosure-icon-size:%3$dpx;--saito-ai-disclosure-image-icon-size:%4$dpx}',
 			(int) saito_ai_disclosure_setting( 'font_size' ),
 			esc_attr( (string) saito_ai_disclosure_setting( 'color' ) ),
-			(int) saito_ai_disclosure_setting( 'icon_size' )
+			(int) saito_ai_disclosure_setting( 'icon_size' ),
+			(int) saito_ai_disclosure_setting( 'image_icon_size' )
 		)
 	);
 }
@@ -99,13 +100,20 @@ function saito_ai_disclosure_mention_html( $mention, $context = 'content' ) {
 
 	$tag  = 'image' === $context ? 'span' : 'p';
 	$base = 'image' === $context ? 'saito-ai-disclosure-image-label' : 'saito-ai-disclosure-mention';
+	// Hauteur propre à la mention : remplace la hauteur générale (contenus et images).
+	$style = '';
+	if ( 'text' !== $display && (int) $mention['size'] > 0 ) {
+		$var   = 'image' === $context ? '--saito-ai-disclosure-image-icon-size' : '--saito-ai-disclosure-icon-size';
+		$style = sprintf( ' style="%s:%dpx"', $var, (int) $mention['size'] );
+	}
 	$html = sprintf(
-		'<%1$s class="%2$s %2$s--%3$s" data-saito-ai-disclosure="%4$s">%5$s</%1$s>',
+		'<%1$s class="%2$s %2$s--%3$s" data-saito-ai-disclosure="%4$s"%6$s>%5$s</%1$s>',
 		$tag,
 		esc_attr( $base ),
 		esc_attr( $display ),
 		esc_attr( $mention['key'] ),
-		$inner
+		$inner,
+		$style
 	);
 
 	/**
