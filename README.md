@@ -19,6 +19,9 @@ Icônes de l'UE : libres d'utilisation sans attribution (voir `assets/icons/eu/L
 
 Méta `_saito_ai_disclosure_mention` (identifiant de la mention, exposée dans l'API REST). Filtres `saito_ai_disclosure_mention_text` et `saito_ai_disclosure_mention_html`.
 
+📖 **Documentation, captures et téléchargement : [lucas-troteseil.fr/saito/saito-ai-disclosure](https://lucas-troteseil.fr/saito/saito-ai-disclosure)**  
+📝 Article : [Signaler les contenus générés par IA : ce que dit l'article 50 de l'AI Act](https://lucas-troteseil.fr/blog/mention-ia-article-50-ai-act-saito-ai-disclosure)
+
 ## Pistes pour les versions suivantes
 
 - Panneau dans la barre latérale de l'éditeur de blocs (au lieu de la boîte classique).
