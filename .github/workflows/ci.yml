@@ -125,7 +125,7 @@ jobs:
 
       - name: Démarrer WordPress (wp-env)
         run: |
-          echo '{ "core": null, "testsEnvironment": false, "plugins": [ "./build/saito-ai-disclosure", "https://downloads.wordpress.org/plugin/woocommerce.zip", "https://downloads.wordpress.org/plugin/saito-faq.zip" ] }' > .wp-env.json
+          echo '{ "core": null, "testsEnvironment": false, "config": { "WP_MEMORY_LIMIT": "512M" }, "plugins": [ "./build/saito-ai-disclosure", "https://downloads.wordpress.org/plugin/woocommerce.zip", "https://downloads.wordpress.org/plugin/saito-faq.zip" ] }' > .wp-env.json
           npx -y @wordpress/env@latest start
 
       - name: Scénario et vérifications
