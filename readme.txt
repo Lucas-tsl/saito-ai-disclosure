@@ -4,7 +4,7 @@ Tags: ai, artificial intelligence, disclosure, transparency, ai act
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.2
+Stable tag: 0.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -75,6 +75,10 @@ No. Everything runs on your site, and the EU icons are included in the plugin (n
 2. Settings: notices and display options.
 
 == Changelog ==
+
+= 0.2.3 =
+* The plugin is now available in English: settings, shared Saito menu and visitor texts follow the language of the site. Nothing changes on a French site.
+* Notice texts already saved in the settings keep their language.
 
 = 0.2.2 =
 * New Saito look: new logo, new menu icon, and green accents in the Saito dashboard.
