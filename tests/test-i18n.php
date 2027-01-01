@@ -89,6 +89,10 @@ foreach ( saito_ai_disclosure_test_files( $root, 'php', $skip ) as $file ) {
 	}
 }
 
+// Description du plugin : WordPress la traduit sur la page Extensions.
+preg_match( '/^[ *]*Description:\s*(.+?)\s*$/m', file_get_contents( $root . '/saito-ai-disclosure.php' ), $header );
+$used[ $header[1] ] = true;
+
 unset( $used[''] );
 foreach ( array_keys( $used ) as $string ) {
 	if ( ! isset( $dictionary[ $string ] ) ) {

@@ -154,5 +154,6 @@ function saito_ai_disclosure_dictionary_en() {
 		'Couleurs personnalisées' => 'Custom colors',
 		'Modifié ou complété par IA' => 'Modified or completed by AI',
 		'Amélioré par un algorithme (retouche légère)' => 'Enhanced by an algorithm (light retouching)',
+		'Signalez les textes et images générés ou modifiés par l\'intelligence artificielle : mentions réglables, choix par article, page, produit ou image, affichage automatique ou par shortcode.' => 'Label texts and images generated or modified by artificial intelligence: configurable notices, choice per post, page, product or image, automatic display or shortcode.',
 	);
 }
