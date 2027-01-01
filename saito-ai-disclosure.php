@@ -44,6 +44,7 @@ function saito_ai_disclosure_register_in_saito_hub( $plugins ) {
 	return $plugins;
 }
 
+require_once SAITO_AI_DISCLOSURE_DIR . 'includes/i18n.php';
 require_once SAITO_AI_DISCLOSURE_DIR . 'includes/settings.php';
 require_once SAITO_AI_DISCLOSURE_DIR . 'includes/meta.php';
 require_once SAITO_AI_DISCLOSURE_DIR . 'includes/frontend.php';
