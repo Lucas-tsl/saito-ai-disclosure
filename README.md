@@ -1,3 +1,5 @@
+![Saito AI Disclosure](.wordpress-org/assets/banner-1544x500.png)
+
 # Saito AI Disclosure
 
 Plugin WordPress de la famille Saito : signale aux visiteurs les textes et images générés ou modifiés par intelligence artificielle.
