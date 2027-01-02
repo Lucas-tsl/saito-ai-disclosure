@@ -2,8 +2,8 @@
 /**
  * Plugin Name: Saito AI Disclosure
  * Plugin URI: https://github.com/Lucas-tsl/saito-ai-disclosure
- * Description: Signalez les textes et images générés ou modifiés par l'intelligence artificielle : mentions réglables, choix par article, page, produit ou image, affichage automatique ou par shortcode.
- * Version: 0.2.5
+ * Description: Label texts and images generated or modified by artificial intelligence: configurable notices, choice per post, page, product or image, automatic display or shortcode.
+ * Version: 0.2.6
  * Requires at least: 6.4
  * Requires PHP: 7.4
  * Author: Troteseil Lucas
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SAITO_AI_DISCLOSURE_VERSION', '0.2.5' );
+define( 'SAITO_AI_DISCLOSURE_VERSION', '0.2.6' );
 define( 'SAITO_AI_DISCLOSURE_FILE', __FILE__ );
 define( 'SAITO_AI_DISCLOSURE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SAITO_AI_DISCLOSURE_URL', plugin_dir_url( __FILE__ ) );

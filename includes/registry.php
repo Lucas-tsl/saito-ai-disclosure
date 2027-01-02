@@ -15,7 +15,7 @@ add_action( 'admin_post_saito_ai_disclosure_export', 'saito_ai_disclosure_regist
  * Sous-menu Saito > Registre IA.
  */
 function saito_ai_disclosure_registry_menu() {
-	add_submenu_page( saito_hub_menu_slug(), __( 'Registre IA', 'saito-ai-disclosure' ), __( 'Registre IA', 'saito-ai-disclosure' ), SAITO_AI_DISCLOSURE_CAP, 'saito-ai-disclosure-registry', 'saito_ai_disclosure_render_registry_page' );
+	add_submenu_page( saito_hub_menu_slug(), __( 'AI register', 'saito-ai-disclosure' ), __( 'AI register', 'saito-ai-disclosure' ), SAITO_AI_DISCLOSURE_CAP, 'saito-ai-disclosure-registry', 'saito_ai_disclosure_render_registry_page' );
 }
 
 /**
@@ -88,7 +88,7 @@ function saito_ai_disclosure_registry_row( $post ) {
 	$title   = 'attachment' === $post->post_type ? basename( (string) get_attached_file( $post->ID ) ) : get_the_title( $post );
 	return array(
 		'id'      => (string) $post->ID,
-		'title'   => '' !== $title ? $title : __( '(sans titre)', 'saito-ai-disclosure' ),
+		'title'   => '' !== $title ? $title : __( '(no title)', 'saito-ai-disclosure' ),
 		'type'    => $object ? $object->labels->singular_name : $post->post_type,
 		'status'  => (string) get_post_status( $post ),
 		'mention' => $mention ? $mention['label'] : (string) get_post_meta( $post->ID, SAITO_AI_DISCLOSURE_META, true ),
@@ -139,11 +139,11 @@ function saito_ai_disclosure_render_registry_page() {
 	$total   = saito_ai_disclosure_registry_count();
 	?>
 	<div class="wrap saito-ai-disclosure-registry">
-		<h1><?php esc_html_e( 'Registre IA', 'saito-ai-disclosure' ); ?></h1>
-		<p class="description"><?php esc_html_e( 'Tous les contenus et images qui portent une mention IA, avec la date et l\'origine du signalement (manuelle ou détectée à l\'import). Exportez-le pour garder une trace ou répondre à une demande.', 'saito-ai-disclosure' ); ?></p>
+		<h1><?php esc_html_e( 'AI register', 'saito-ai-disclosure' ); ?></h1>
+		<p class="description"><?php esc_html_e( 'All content and images that carry an AI notice, with the date and origin of the label (manual or detected on upload). Export it to keep a record or respond to a request.', 'saito-ai-disclosure' ); ?></p>
 
 		<ul class="saito-ai-disclosure-counts">
-			<li><strong><?php echo esc_html( number_format_i18n( $total ) ); ?></strong> <?php esc_html_e( 'au total', 'saito-ai-disclosure' ); ?></li>
+			<li><strong><?php echo esc_html( number_format_i18n( $total ) ); ?></strong> <?php esc_html_e( 'in total', 'saito-ai-disclosure' ); ?></li>
 			<?php foreach ( (array) saito_ai_disclosure_setting( 'mentions' ) as $mention ) : ?>
 				<li><strong><?php echo esc_html( number_format_i18n( saito_ai_disclosure_registry_count( $mention['key'] ) ) ); ?></strong> <?php echo esc_html( $mention['label'] ); ?></li>
 			<?php endforeach; ?>
@@ -151,9 +151,9 @@ function saito_ai_disclosure_render_registry_page() {
 
 		<form method="get" class="saito-ai-disclosure-registry-filters">
 			<input type="hidden" name="page" value="saito-ai-disclosure-registry">
-			<label class="screen-reader-text" for="saito-ai-disclosure-filter-type"><?php esc_html_e( 'Type de contenu', 'saito-ai-disclosure' ); ?></label>
+			<label class="screen-reader-text" for="saito-ai-disclosure-filter-type"><?php esc_html_e( 'Content type', 'saito-ai-disclosure' ); ?></label>
 			<select id="saito-ai-disclosure-filter-type" name="type">
-				<option value=""><?php esc_html_e( 'Tous les types', 'saito-ai-disclosure' ); ?></option>
+				<option value=""><?php esc_html_e( 'All types', 'saito-ai-disclosure' ); ?></option>
 				<?php
 				foreach ( saito_ai_disclosure_registry_types() as $type ) :
 					$object = get_post_type_object( $type );
@@ -161,48 +161,48 @@ function saito_ai_disclosure_render_registry_page() {
 					<option value="<?php echo esc_attr( $type ); ?>" <?php selected( $filters['type'], $type ); ?>><?php echo esc_html( $object ? $object->labels->name : $type ); ?></option>
 				<?php endforeach; ?>
 			</select>
-			<label class="screen-reader-text" for="saito-ai-disclosure-filter-mention"><?php esc_html_e( 'Mention', 'saito-ai-disclosure' ); ?></label>
+			<label class="screen-reader-text" for="saito-ai-disclosure-filter-mention"><?php esc_html_e( 'Notice', 'saito-ai-disclosure' ); ?></label>
 			<select id="saito-ai-disclosure-filter-mention" name="mention">
-				<option value=""><?php esc_html_e( 'Toutes les mentions', 'saito-ai-disclosure' ); ?></option>
+				<option value=""><?php esc_html_e( 'All notices', 'saito-ai-disclosure' ); ?></option>
 				<?php foreach ( (array) saito_ai_disclosure_setting( 'mentions' ) as $mention ) : ?>
 					<option value="<?php echo esc_attr( $mention['key'] ); ?>" <?php selected( $filters['mention'], $mention['key'] ); ?>><?php echo esc_html( $mention['label'] ); ?></option>
 				<?php endforeach; ?>
 			</select>
-			<?php submit_button( __( 'Filtrer', 'saito-ai-disclosure' ), 'secondary', '', false ); ?>
-			<a class="button button-primary" href="<?php echo esc_url( $export ); ?>"><?php esc_html_e( 'Exporter en CSV', 'saito-ai-disclosure' ); ?></a>
+			<?php submit_button( __( 'Filter', 'saito-ai-disclosure' ), 'secondary', '', false ); ?>
+			<a class="button button-primary" href="<?php echo esc_url( $export ); ?>"><?php esc_html_e( 'Export as CSV', 'saito-ai-disclosure' ); ?></a>
 		</form>
 
 		<table class="widefat striped saito-ai-disclosure-registry-table">
 			<thead>
 				<tr>
-					<th scope="col"><?php esc_html_e( 'Contenu', 'saito-ai-disclosure' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Content', 'saito-ai-disclosure' ); ?></th>
 					<th scope="col"><?php esc_html_e( 'Type', 'saito-ai-disclosure' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'Mention', 'saito-ai-disclosure' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'Pour les machines', 'saito-ai-disclosure' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'Origine', 'saito-ai-disclosure' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'Signalé le', 'saito-ai-disclosure' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Notice', 'saito-ai-disclosure' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'For machines', 'saito-ai-disclosure' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Origin', 'saito-ai-disclosure' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Labeled on', 'saito-ai-disclosure' ); ?></th>
 				</tr>
 			</thead>
 			<tbody>
 				<?php if ( ! $query->have_posts() ) : ?>
-					<tr><td colspan="6"><?php esc_html_e( 'Aucun contenu signalé pour ces filtres.', 'saito-ai-disclosure' ); ?></td></tr>
+					<tr><td colspan="6"><?php esc_html_e( 'No labeled content for these filters.', 'saito-ai-disclosure' ); ?></td></tr>
 				<?php endif; ?>
 				<?php
 				foreach ( $query->posts as $post ) :
 					$row = saito_ai_disclosure_registry_row( $post );
 					?>
 					<tr>
-						<td data-colname="<?php esc_attr_e( 'Contenu', 'saito-ai-disclosure' ); ?>">
+						<td data-colname="<?php esc_attr_e( 'Content', 'saito-ai-disclosure' ); ?>">
 							<strong><?php echo '' !== $row['edit'] ? '<a href="' . esc_url( $row['edit'] ) . '">' . esc_html( $row['title'] ) . '</a>' : esc_html( $row['title'] ); ?></strong>
 							<?php if ( '' !== $row['url'] ) : ?>
-								<br><a href="<?php echo esc_url( $row['url'] ); ?>"><?php esc_html_e( 'Voir', 'saito-ai-disclosure' ); ?></a>
+								<br><a href="<?php echo esc_url( $row['url'] ); ?>"><?php esc_html_e( 'View', 'saito-ai-disclosure' ); ?></a>
 							<?php endif; ?>
 						</td>
 						<td data-colname="<?php esc_attr_e( 'Type', 'saito-ai-disclosure' ); ?>"><?php echo esc_html( $row['type'] ); ?></td>
-						<td data-colname="<?php esc_attr_e( 'Mention', 'saito-ai-disclosure' ); ?>"><?php echo esc_html( $row['mention'] ); ?></td>
-						<td data-colname="<?php esc_attr_e( 'Pour les machines', 'saito-ai-disclosure' ); ?>"><?php echo esc_html( $row['source'] ); ?></td>
-						<td data-colname="<?php esc_attr_e( 'Origine', 'saito-ai-disclosure' ); ?>"><?php echo esc_html( $row['origin'] ); ?></td>
-						<td data-colname="<?php esc_attr_e( 'Signalé le', 'saito-ai-disclosure' ); ?>"><?php echo esc_html( $row['date'] ); ?></td>
+						<td data-colname="<?php esc_attr_e( 'Notice', 'saito-ai-disclosure' ); ?>"><?php echo esc_html( $row['mention'] ); ?></td>
+						<td data-colname="<?php esc_attr_e( 'For machines', 'saito-ai-disclosure' ); ?>"><?php echo esc_html( $row['source'] ); ?></td>
+						<td data-colname="<?php esc_attr_e( 'Origin', 'saito-ai-disclosure' ); ?>"><?php echo esc_html( $row['origin'] ); ?></td>
+						<td data-colname="<?php esc_attr_e( 'Labeled on', 'saito-ai-disclosure' ); ?>"><?php echo esc_html( $row['date'] ); ?></td>
 					</tr>
 				<?php endforeach; ?>
 			</tbody>
@@ -237,14 +237,14 @@ function saito_ai_disclosure_registry_csv_rows( $filters ) {
 	$rows                  = array(
 		array(
 			__( 'ID', 'saito-ai-disclosure' ),
-			__( 'Contenu', 'saito-ai-disclosure' ),
+			__( 'Content', 'saito-ai-disclosure' ),
 			__( 'Type', 'saito-ai-disclosure' ),
-			__( 'État', 'saito-ai-disclosure' ),
-			__( 'Mention', 'saito-ai-disclosure' ),
-			__( 'Pour les machines', 'saito-ai-disclosure' ),
-			__( 'Origine', 'saito-ai-disclosure' ),
-			__( 'Signalé le', 'saito-ai-disclosure' ),
-			__( 'Adresse', 'saito-ai-disclosure' ),
+			__( 'Status', 'saito-ai-disclosure' ),
+			__( 'Notice', 'saito-ai-disclosure' ),
+			__( 'For machines', 'saito-ai-disclosure' ),
+			__( 'Origin', 'saito-ai-disclosure' ),
+			__( 'Labeled on', 'saito-ai-disclosure' ),
+			__( 'Address', 'saito-ai-disclosure' ),
 		),
 	);
 	foreach ( $query->posts as $post ) {
@@ -259,7 +259,7 @@ function saito_ai_disclosure_registry_csv_rows( $filters ) {
  */
 function saito_ai_disclosure_registry_export() {
 	if ( ! current_user_can( SAITO_AI_DISCLOSURE_CAP ) ) {
-		wp_die( esc_html__( 'Accès refusé.', 'saito-ai-disclosure' ), 403 );
+		wp_die( esc_html__( 'Access denied.', 'saito-ai-disclosure' ), 403 );
 	}
 	check_admin_referer( 'saito_ai_disclosure_export' );
 	$csv = saito_ai_disclosure_csv( saito_ai_disclosure_registry_csv_rows( saito_ai_disclosure_registry_filters() ) );
