@@ -1,10 +1,11 @@
 === Saito AI Disclosure ===
 Contributors: lucastsl
+Donate link: https://buymeacoffee.com/lucastsl
 Tags: eu ai act, ai transparency, ai disclosure, ai labeling, synthetic content
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.4
+Stable tag: 0.2.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -77,6 +78,9 @@ No. Everything runs on your site, and the EU icons are included in the plugin (n
 2. Settings: notices and display options.
 
 == Changelog ==
+
+= 0.2.5 =
+* New "Buy me a coffee" link next to the plugin on the Plugins screen, for those who want to support its development.
 
 = 0.2.4 =
 * Plugin page: more precise tags and description, to make the plugin easier to find. No change in how it works.
