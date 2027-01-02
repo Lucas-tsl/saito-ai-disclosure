@@ -86,7 +86,7 @@ function saito_ai_disclosure_get_post_mention( $post_id ) {
  */
 function saito_ai_disclosure_select_html( $name, $id, $selected ) {
 	$html  = sprintf( '<select name="%1$s" id="%2$s" class="widefat">', esc_attr( $name ), esc_attr( $id ) );
-	$html .= '<option value="">' . esc_html__( 'Aucune', 'saito-ai-disclosure' ) . '</option>';
+	$html .= '<option value="">' . esc_html__( 'None', 'saito-ai-disclosure' ) . '</option>';
 	foreach ( (array) saito_ai_disclosure_setting( 'mentions' ) as $mention ) {
 		$html .= sprintf( '<option value="%1$s" %2$s>%3$s</option>', esc_attr( $mention['key'] ), selected( $selected, $mention['key'], false ), esc_html( $mention['label'] ) );
 	}
@@ -119,7 +119,7 @@ function saito_ai_disclosure_uses_navi_panel() {
 function saito_ai_disclosure_register_panel_tab( $tabs ) {
 	if ( in_array( 'product', saito_ai_disclosure_post_types(), true ) ) {
 		$tabs['ai_disclosure'] = array(
-			'label'    => __( 'Mention IA', 'saito-ai-disclosure' ),
+			'label'    => __( 'AI notice', 'saito-ai-disclosure' ),
 			'callback' => 'saito_ai_disclosure_render_meta_box',
 		);
 	}
@@ -136,7 +136,7 @@ function saito_ai_disclosure_add_meta_box() {
 		$post_types = array_values( array_diff( $post_types, array( 'product' ) ) );
 	}
 	if ( $post_types ) {
-		add_meta_box( 'saito-ai-disclosure-box', __( 'Mention IA', 'saito-ai-disclosure' ), 'saito_ai_disclosure_render_meta_box', $post_types, 'side' );
+		add_meta_box( 'saito-ai-disclosure-box', __( 'AI notice', 'saito-ai-disclosure' ), 'saito_ai_disclosure_render_meta_box', $post_types, 'side' );
 	}
 }
 
@@ -147,9 +147,9 @@ function saito_ai_disclosure_add_meta_box() {
  */
 function saito_ai_disclosure_render_meta_box( $post ) {
 	wp_nonce_field( 'saito_ai_disclosure_save', 'saito_ai_disclosure_nonce' );
-	echo '<p><label for="saito-ai-disclosure-mention">' . esc_html__( 'Mention affichée aux visiteurs', 'saito-ai-disclosure' ) . '</label></p><p>';
+	echo '<p><label for="saito-ai-disclosure-mention">' . esc_html__( 'Notice shown to visitors', 'saito-ai-disclosure' ) . '</label></p><p>';
 	echo saito_ai_disclosure_select_html( 'saito_ai_disclosure_mention', 'saito-ai-disclosure-mention', saito_ai_disclosure_get_post_mention_key( $post->ID ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- échappé dans saito_ai_disclosure_select_html().
-	echo '</p><p class="description">' . esc_html__( 'Signale aux visiteurs un contenu généré ou modifié par IA. Pour une image, choisissez sa mention dans la médiathèque.', 'saito-ai-disclosure' ) . '</p>';
+	echo '</p><p class="description">' . esc_html__( 'Tells visitors that content was generated or modified by AI. For an image, choose its notice in the media library.', 'saito-ai-disclosure' ) . '</p>';
 }
 
 /**
@@ -203,12 +203,12 @@ function saito_ai_disclosure_update_mention_meta( $post_id, $key, $origin = 'man
 function saito_ai_disclosure_origin_label( $post_id ) {
 	$origin = (string) get_post_meta( $post_id, '_saito_ai_disclosure_origin', true );
 	if ( 'c2pa' === $origin ) {
-		return __( 'Détectée (Content Credentials / C2PA)', 'saito-ai-disclosure' );
+		return __( 'Detected (Content Credentials / C2PA)', 'saito-ai-disclosure' );
 	}
 	if ( 'iptc' === $origin ) {
-		return __( 'Détectée (métadonnées IPTC)', 'saito-ai-disclosure' );
+		return __( 'Detected (IPTC metadata)', 'saito-ai-disclosure' );
 	}
-	return __( 'Manuelle', 'saito-ai-disclosure' );
+	return __( 'Manual', 'saito-ai-disclosure' );
 }
 
 /**
@@ -223,13 +223,13 @@ function saito_ai_disclosure_attachment_field( $fields, $post ) {
 		return $fields;
 	}
 	$fields['saito_ai_disclosure_mention'] = array(
-		'label' => __( 'Mention IA', 'saito-ai-disclosure' ),
+		'label' => __( 'AI notice', 'saito-ai-disclosure' ),
 		'input' => 'html',
 		'html'  => saito_ai_disclosure_select_html( 'attachments[' . $post->ID . '][saito_ai_disclosure_mention]', 'attachments-' . $post->ID . '-saito_ai_disclosure_mention', saito_ai_disclosure_get_post_mention_key( $post->ID ) ),
 		'helps' => in_array( get_post_meta( $post->ID, '_saito_ai_disclosure_origin', true ), array( 'iptc', 'c2pa' ), true )
 			/* translators: %s: origine de la détection, par exemple « Détectée (métadonnées IPTC) ». */
-			? sprintf( __( 'Affichée sur l\'image dans les contenus et la galerie produit. %s à l\'import.', 'saito-ai-disclosure' ), saito_ai_disclosure_origin_label( $post->ID ) )
-			: __( 'Affichée sur l\'image dans les contenus et la galerie produit.', 'saito-ai-disclosure' ),
+			? sprintf( __( 'Displayed on the image in content and the product gallery. %s on upload.', 'saito-ai-disclosure' ), saito_ai_disclosure_origin_label( $post->ID ) )
+			: __( 'Displayed on the image in content and the product gallery.', 'saito-ai-disclosure' ),
 	);
 	return $fields;
 }

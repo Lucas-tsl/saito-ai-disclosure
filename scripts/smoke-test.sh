@@ -162,7 +162,7 @@ check "onglet Mention IA en premier dans le panneau Navi" "tabs:ai_disclosure,fa
 check "pas de boîte latérale sur le produit" "product:nobox" "$BOXES"
 check "boîte latérale sur les articles" "post:box" "$BOXES"
 
-# Site en français : textes d'origine. Les réglages sont remis par défaut, car
+# Site en français : textes du dictionnaire. Les réglages sont remis par défaut, car
 # les textes des mentions enregistrés plus haut l'ont été en anglais.
 WP language core install fr_FR --activate
 WP option delete saito_ai_disclosure_settings
